@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WealthMap™ Workspace — nástroje poradcu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FBF3EA; --card:#F5EDE0; --white:#fff;
+    --ink:#1C1C1A; --muted:#6E6A5E; --black:#14150f;
+    --green:#2B6B4A; --green-l:#3E9A68; --glow:#5BC78A; --gold:#9C8B5E;
+    --line:rgba(17,18,16,.12); --hair:rgba(17,18,16,.08);
+    --ds:'Playfair Display',Georgia,serif; --bd:'Plus Jakarta Sans',system-ui,sans-serif;
+    --sh:0 2px 4px rgba(17,18,16,.04), 0 18px 50px rgba(17,18,16,.08);
+    --sh2:0 4px 10px rgba(17,18,16,.06), 0 30px 70px rgba(17,18,16,.15);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--bd);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100svh;position:relative;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3{font-family:var(--ds);font-weight:600;letter-spacing:-.005em;line-height:1.14}
+  .topo{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .topo path{fill:none;stroke:#2B6B4A;stroke-width:1.2;opacity:.1}
+
+  .wrap{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:60px 26px 80px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--ds);font-size:17px;justify-content:center}
+  .logo span{color:var(--muted);font-family:var(--bd);font-size:10px;letter-spacing:.22em;text-transform:uppercase;margin-top:3px}
+  .head{text-align:center;margin-bottom:48px}
+  .head h1{font-size:clamp(32px,5vw,48px);margin-top:18px}
+  .head h1 em{font-style:italic;color:var(--green)}
+  .head p{color:var(--muted);font-size:14px;font-weight:600;margin-top:10px}
+
+  .grp{font-size:10.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--green);margin:38px 0 14px;text-align:center}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .tool{background:var(--white);border:1px solid var(--hair);border-radius:18px;padding:26px 24px;box-shadow:var(--sh);transition:all .25s;display:block;position:relative;overflow:hidden}
+  .tool::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--green);opacity:0;transition:opacity .25s}
+  .tool:hover{transform:translateY(-5px);box-shadow:var(--sh2)}
+  .tool:hover::after{opacity:1}
+  .tool .ic{font-size:26px;margin-bottom:12px;display:block}
+  .tool b{font-family:var(--ds);font-weight:600;font-size:18px;display:block}
+  .tool p{font-size:12.5px;font-weight:600;color:var(--muted);margin-top:5px;line-height:1.55}
+  .tool .go{display:inline-block;margin-top:14px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--green)}
+  .tool.main{grid-column:span 3;background:linear-gradient(158deg,#1d1f17,#0c0d08);color:var(--card);display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;padding:34px 32px}
+  .tool.main b{color:#fff;font-size:24px}
+  .tool.main p{color:rgba(245,237,224,.7);max-width:480px}
+  .tool.main .btn{background:var(--green);color:#fff;border-radius:12px;padding:15px 28px;font-size:13.5px;font-weight:800;white-space:nowrap;transition:background .2s}
+  .tool.main:hover .btn{background:var(--green-l)}
+  .tool.main::after{display:none}
+
+  .note{max-width:680px;margin:50px auto 0;background:var(--card);border-radius:16px;padding:20px 24px;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.7}
+  .note b{color:var(--ink)}
+  .foot{text-align:center;font-size:11px;color:var(--muted);margin-top:40px}
+
+  @media(max-width:820px){
+    .grid{grid-template-columns:1fr 1fr}
+    .tool.main{grid-column:span 2;grid-template-columns:1fr}
+  }
+  @media(max-width:540px){
+    .grid{grid-template-columns:1fr}
+    .tool.main{grid-column:span 1}
+  }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="pg-overlay" style="position:fixed;inset:0;z-index:99999;background:#FBF3EA;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',system-ui,sans-serif">
+  <div style="background:#fff;border:1px solid rgba(17,18,16,.1);border-radius:16px;padding:48px 40px;width:100%;max-width:380px;box-shadow:0 30px 80px rgba(17,18,16,.12);text-align:center">
+    <div style="font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:600;margin-bottom:6px;color:#1C1C1A">JSmentor Nástroje</div>
+    <div style="font-size:13px;color:#6E6A5E;margin-bottom:32px">Zadajte prístupové heslo</div>
+    <input id="pg-input" type="password" placeholder="Heslo" autocomplete="current-password"
+      style="width:100%;padding:13px 16px;border:1.5px solid rgba(17,18,16,.15);border-radius:10px;font-size:15px;font-family:inherit;outline:none;background:#FBF3EA;color:#1C1C1A;transition:border-color .2s"
+      onfocus="this.style.borderColor='#2B6B4A'" onblur="this.style.borderColor='rgba(17,18,16,.15)'"
+      onkeydown="if(event.key==='Enter')pgSubmit()">
+    <div id="pg-err" style="color:#C9573F;font-size:12.5px;margin-top:10px;min-height:18px"></div>
+    <button onclick="pgSubmit()"
+      style="margin-top:16px;width:100%;padding:14px;background:#2B6B4A;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .2s"
+      onmouseover="this.style.background='#3E9A68'" onmouseout="this.style.background='#2B6B4A'">
+      Vstúpiť
+    </button>
+  </div>
+</div>
+<script>
+  (function(){
+    if(sessionStorage.getItem('pg_auth')==='1'){
+      document.getElementById('pg-overlay').style.display='none';
+    }
+  })();
+  function pgSubmit(){
+    var v=document.getElementById('pg-input').value;
+    if(v==='Ivan123.'){
+      sessionStorage.setItem('pg_auth','1');
+      document.getElementById('pg-overlay').style.display='none';
+    } else {
+      var e=document.getElementById('pg-err');
+      e.textContent='Nesprávne heslo. Skúste znova.';
+      document.getElementById('pg-input').value='';
+      document.getElementById('pg-input').focus();
+    }
+  }
+</script>
+<!-- END PASSWORD GATE -->
+<svg class="topo" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
+  <path d="M-50,180 C200,90 420,260 700,170 C980,80 1180,240 1460,150"/>
+  <path d="M-50,330 C220,220 440,400 700,300 C960,200 1200,380 1460,280"/>
+  <path d="M-50,490 C240,370 460,560 700,460 C940,360 1220,540 1460,440"/>
+  <path d="M-50,650 C220,540 480,720 700,620 C920,520 1240,690 1460,590"/>
+  <path d="M-50,810 C240,700 460,870 700,780 C940,690 1220,850 1460,750"/>
+</svg>
+
+<div class="wrap">
+  <div class="head">
+    <div class="logo">
+      <img src="data:image/png;base64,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" alt="" style="height:42px;width:auto">
+      <img src="data:image/png;base64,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" alt="wealthMap" style="height:26px;width:auto;margin-left:4px">
+      <span>Workspace</span>
+    </div>
+    <h1>Nástroje <em>poradcu</em></h1>
+    <p>Všetko pre konzultáciu na jednom mieste — analýza, kalkulačky, klientske nástroje.</p>
+  </div>
+
+  <a class="tool main" href="dashboard.html">
+    <div>
+      <b>👥 Klienti — dashboard</b>
+      <p>Tvoj rozcestník klientov. Založ klienta, otvor jeho analýzu, vráť sa kedykoľvek späť. Každý klient = jedna majetková analýza, ktorá sa ukladá sama. Karta klienta ukazuje čistý majetok aj počet cieľov.</p>
+    </div>
+    <span class="btn">Otvoriť klientov →</span>
+  </a>
+
+  <a class="tool main" href="majetkova-analyza.html" target="_blank" style="background:linear-gradient(158deg,#2B6B4A,#1d4a33);margin-top:14px">
+    <div>
+      <b style="color:#fff">📋 Prázdna analýza</b>
+      <p>Rýchla majetková analýza bez ukladania do dashboardu — na vyskúšanie alebo jednorazové prepočty. Kalkulačky má vstavané v toolbare.</p>
+    </div>
+    <span class="btn" style="background:#14150f">Otvoriť →</span>
+  </a>
+
+  <div class="grp">Kalkulačky</div>
+  <div class="grid">
+    <a class="tool" href="investicna.html" target="_blank"><span class="ic">💰</span><b>Investičná</b><p>Zložené úročenie s infláciou — koľko z vkladu vyrastie.</p><span class="go">Otvoriť →</span></a>
+    <a class="tool" href="rentova.html" target="_blank"><span class="ic">🏖️</span><b>Rentová</b><p>Fáza budovania a čerpania renty — kedy a koľko.</p><span class="go">Otvoriť →</span></a>
+    <a class="tool" href="hypo-smart.html" target="_blank"><span class="ic">🏠</span><b>Hypo Smart</b><p>Hypotéka vs. investovanie — čo sa viac oplatí.</p><span class="go">Otvoriť →</span></a>
+    <a class="tool" href="uverova.html" target="_blank"><span class="ic">🏦</span><b>Bonita (DTI / DSTI)</b><p>Úverová kapacita klienta podľa príjmu a dlhov.</p><span class="go">Otvoriť →</span></a>
+    <a class="tool" href="mzdova.html" target="_blank"><span class="ic">🧾</span><b>Mzdová</b><p>Čistá mzda, odvody, SZČO, NČZD a daňové bonusy.</p><span class="go">Otvoriť →</span></a>
+  </div>
+
+  <div class="grp">Klientske nástroje</div>
+  <div class="grid">
+    <a class="tool" href="poplatkovy-rontgen.html" target="_blank"><span class="ic">💸</span><b>Poplatkový röntgen</b><p>Koľko stoja skryté poplatky — banka vs. ETF.</p><span class="go">Otvoriť →</span></a>
+    <a class="tool" href="etf-semafor.html" target="_blank"><span class="ic">🚦</span><b>ETF semafor</b><p>15 otázok — investuje klient správne?</p><span class="go">Otvoriť →</span></a>
+    <a class="tool" href="bytovy-semafor.html" target="_blank"><span class="ic">🏘️</span><b>Bytový semafor</b><p>Kvíz pripravenosti na investičný byt.</p><span class="go">Otvoriť →</span></a>
+    <a class="tool" href="mapa-bytov.html" target="_blank"><span class="ic">🗺️</span><b>Mapa bytov SK</b><p>Ceny, nájmy a výnosy podľa krajov.</p><span class="go">Otvoriť →</span></a>
+    <a class="tool" href="wealthmap-app.html" target="_blank"><span class="ic">🧭</span><b>WealthMap™ appka</b><p>Interaktívny klientsky plán so záložkami.</p><span class="go">Otvoriť →</span></a>
+  </div>
+
+  <div class="note">
+    <b>Ako to používať v tíme:</b> celý tento priečinok (workspace + analýza + kalkulačky) zdieľajte ako jeden balík — Disk, alebo ho Matúš nasadí na internú subdoménu chránenú heslom. Rozpracované analýzy klientov sa ukladajú ako samostatné <b>.json</b> súbory — pošleš kolegovi, on načíta a pokračuje. Klientske dáta tak nikdy nie sú v žiadnej verejnej aplikácii.
+  </div>
+  <p class="foot">© 2026 JS investor · wealthMap Slovensko · interný nástroj</p>
+</div>
+</body>
+</html>

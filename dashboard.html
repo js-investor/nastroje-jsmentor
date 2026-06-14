@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klienti — WealthMap™</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FBF3EA; --card:#F5EDE0; --white:#fff;
+    --ink:#1C1C1A; --muted:#6E6A5E; --black:#14150f;
+    --green:#2B6B4A; --green-l:#3E9A68; --glow:#5BC78A; --gold:#9C8B5E; --red:#C9573F;
+    --line:rgba(17,18,16,.12); --hair:rgba(17,18,16,.08);
+    --ds:'Playfair Display',Georgia,serif; --bd:'Plus Jakarta Sans',system-ui,sans-serif;
+    --sh:0 2px 4px rgba(17,18,16,.04), 0 16px 44px rgba(17,18,16,.08);
+    --sh2:0 4px 10px rgba(17,18,16,.06), 0 30px 70px rgba(17,18,16,.16);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--bd);font-size:14.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:var(--ds);font-weight:600;letter-spacing:-.005em;line-height:1.12}
+  a{color:inherit;text-decoration:none}
+
+  .top{position:sticky;top:0;z-index:40;background:rgba(251,243,234,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--hair)}
+  .top-in{max-width:1180px;margin:0 auto;padding:0 26px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .logo{display:flex;align-items:center;gap:9px;font-family:var(--ds);font-size:16px}
+  .logo span{color:var(--muted);font-family:var(--bd);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;margin-top:3px}
+  .top a.home{font-size:12px;font-weight:800;color:var(--muted)}
+  .top a.home:hover{color:var(--ink)}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:42px 26px 90px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:8px}
+  .head h1{font-size:clamp(28px,4vw,40px)}
+  .head h1 em{font-style:italic;color:var(--green)}
+  .head p{color:var(--muted);font-size:13px;font-weight:600;margin-top:6px}
+  .newbtn{background:var(--green);color:#fff;border:none;border-radius:12px;padding:14px 24px;font-family:var(--bd);font-size:13.5px;font-weight:800;cursor:pointer;transition:all .2s;box-shadow:0 10px 24px rgba(43,107,74,.25)}
+  .newbtn:hover{background:var(--green-l);transform:translateY(-2px)}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0 18px}
+  .stat{background:var(--white);border:1px solid var(--hair);border-radius:14px;padding:16px 20px;box-shadow:var(--sh)}
+  .stat .l{font-size:9.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-family:var(--bd);font-weight:800;font-size:24px;font-variant-numeric:tabular-nums;margin-top:3px}
+  .stat .v.gr{color:var(--green)}
+
+  .toolbar2{display:flex;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+  .search{flex:1;min-width:200px;display:flex;align-items:center;gap:9px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:11px 16px}
+  .search input{border:none;background:none;outline:none;font-family:var(--bd);font-size:14px;font-weight:600;color:var(--ink);width:100%}
+  .sortsel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-family:var(--bd);font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;outline:none}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .ccard{background:var(--white);border:1px solid var(--hair);border-radius:18px;padding:0;box-shadow:var(--sh);transition:all .22s;overflow:hidden;cursor:pointer;position:relative}
+  .ccard:hover{transform:translateY(-5px);box-shadow:var(--sh2)}
+  .ccard .thumb{height:108px;background:linear-gradient(150deg,#1d1f17,#0c0d08);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .ccard .thumb .mono{font-family:var(--ds);font-size:46px;color:rgba(245,237,224,.16);font-weight:600}
+  .ccard .thumb .topo{position:absolute;inset:0;opacity:.5}
+  .ccard .thumb .topo path{fill:none;stroke:#3E9A68;stroke-width:1}
+  .ccard .badge{position:absolute;top:10px;right:10px;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:7px;background:rgba(245,237,224,.16);color:#F5EDE0;backdrop-filter:blur(4px)}
+  .ccard .body{padding:16px 18px 18px}
+  .ccard .nm{font-family:var(--ds);font-weight:600;font-size:18px;line-height:1.15}
+  .ccard .meta{font-size:11px;font-weight:700;color:var(--muted);margin-top:5px;display:flex;gap:10px;flex-wrap:wrap}
+  .ccard .net{margin-top:11px;display:flex;align-items:baseline;gap:6px}
+  .ccard .net .nv{font-family:var(--bd);font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+  .ccard .net .nl{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .ccard .kebab{position:absolute;top:118px;right:10px;width:30px;height:30px;border-radius:9px;background:var(--white);border:1px solid var(--hair);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:900;color:var(--muted);z-index:3;opacity:0;transition:opacity .2s}
+  .ccard:hover .kebab{opacity:1}
+  .ccard .kebab:hover{color:var(--ink)}
+  .menu{position:absolute;top:150px;right:10px;background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);z-index:5;overflow:hidden;display:none;min-width:160px}
+  .menu.open{display:block}
+  .menu button{display:block;width:100%;text-align:left;background:none;border:none;padding:11px 16px;font-family:var(--bd);font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
+  .menu button:hover{background:var(--card)}
+  .menu button.danger{color:var(--red)}
+
+  .empty{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--muted)}
+  .empty .e-ic{font-size:46px;margin-bottom:14px}
+  .empty h3{font-size:20px;margin-bottom:6px;color:var(--ink)}
+  .empty p{font-size:13px;font-weight:600;max-width:380px;margin:0 auto 20px}
+
+  /* modal nový klient */
+  .ov{position:fixed;inset:0;background:rgba(20,21,15,.5);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+  .ov.open{display:flex}
+  .modal{background:var(--bg);border-radius:22px;max-width:440px;width:100%;padding:30px 32px 28px;box-shadow:0 40px 100px rgba(17,18,16,.35);animation:pop .3s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+  .modal h2{font-size:23px;margin-bottom:4px}
+  .modal p{font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:20px}
+  .modal label{display:block;font-size:9.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:14px 0 5px}
+  .modal input{width:100%;border:1.5px solid var(--line);border-radius:11px;background:var(--white);padding:12px 14px;font-family:var(--bd);font-size:15px;font-weight:700;color:var(--ink);outline:none;transition:border .2s}
+  .modal input:focus{border-color:var(--green)}
+  .modal .row{display:flex;gap:10px;margin-top:22px}
+  .modal .row button{flex:1;border-radius:11px;padding:13px;font-family:var(--bd);font-size:13.5px;font-weight:800;cursor:pointer;border:1px solid var(--line);background:var(--white);color:var(--ink);transition:all .2s}
+  .modal .row button.go{background:var(--green);color:#fff;border-color:var(--green)}
+  .modal .row button.go:hover{background:var(--green-l)}
+
+  .note{margin-top:40px;background:var(--card);border-radius:14px;padding:16px 20px;font-size:12px;font-weight:600;color:var(--muted);line-height:1.7}
+  .note b{color:var(--ink)}
+
+  @media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="pg-overlay" style="position:fixed;inset:0;z-index:99999;background:#FBF3EA;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',system-ui,sans-serif">
+  <div style="background:#fff;border:1px solid rgba(17,18,16,.1);border-radius:16px;padding:48px 40px;width:100%;max-width:380px;box-shadow:0 30px 80px rgba(17,18,16,.12);text-align:center">
+    <div style="font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:600;margin-bottom:6px;color:#1C1C1A">JSmentor Nástroje</div>
+    <div style="font-size:13px;color:#6E6A5E;margin-bottom:32px">Zadajte prístupové heslo</div>
+    <input id="pg-input" type="password" placeholder="Heslo" autocomplete="current-password"
+      style="width:100%;padding:13px 16px;border:1.5px solid rgba(17,18,16,.15);border-radius:10px;font-size:15px;font-family:inherit;outline:none;background:#FBF3EA;color:#1C1C1A;transition:border-color .2s"
+      onfocus="this.style.borderColor='#2B6B4A'" onblur="this.style.borderColor='rgba(17,18,16,.15)'"
+      onkeydown="if(event.key==='Enter')pgSubmit()">
+    <div id="pg-err" style="color:#C9573F;font-size:12.5px;margin-top:10px;min-height:18px"></div>
+    <button onclick="pgSubmit()"
+      style="margin-top:16px;width:100%;padding:14px;background:#2B6B4A;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .2s"
+      onmouseover="this.style.background='#3E9A68'" onmouseout="this.style.background='#2B6B4A'">
+      Vstúpiť
+    </button>
+  </div>
+</div>
+<script>
+  (function(){
+    if(sessionStorage.getItem('pg_auth')==='1'){
+      document.getElementById('pg-overlay').style.display='none';
+    }
+  })();
+  function pgSubmit(){
+    var v=document.getElementById('pg-input').value;
+    if(v==='Ivan123.'){
+      sessionStorage.setItem('pg_auth','1');
+      document.getElementById('pg-overlay').style.display='none';
+    } else {
+      var e=document.getElementById('pg-err');
+      e.textContent='Nesprávne heslo. Skúste znova.';
+      document.getElementById('pg-input').value='';
+      document.getElementById('pg-input').focus();
+    }
+  }
+</script>
+<!-- END PASSWORD GATE -->
+<div class="top">
+  <div class="top-in">
+    <div class="logo"><img src="data:image/png;base64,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" alt="" style="height:26px;width:auto"> <img src="data:image/png;base64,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" alt="wealthMap" style="height:16px;width:auto;margin-left:2px"> <span>Klienti</span></div>
+    <a href="workspace.html" class="home">← Workspace</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Moji <em>klienti</em></h1>
+      <p>Každý klient = jedna majetková analýza. Klikni na kartu a pokračuj presne tam, kde si skončil.</p>
+    </div>
+    <button class="newbtn" onclick="openNew()">+ Nový klient</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="toolbar2">
+    <div class="search">🔍 <input id="q" placeholder="Hľadať klienta…" oninput="render()"></div>
+    <select class="sortsel" id="sort" onchange="render()">
+      <option value="updated">Naposledy upravené</option>
+      <option value="created">Najnovšie pridané</option>
+      <option value="name">Podľa mena (A–Z)</option>
+      <option value="net">Podľa majetku</option>
+    </select>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="note">
+    <b>Kde sú dáta uložené:</b> klienti sa ukladajú priamo v tomto prehliadači na tomto počítači — žiadny server, plne súkromné. Záloha alebo prenos na iný počítač: na karte klienta zvoľ <b>⋯ → Exportovať .json</b> a na druhom počítači v analýze <b>📂 Načítať</b>. Pre tímové zdieľanie cez Disk vieme kedykoľvek prepnúť na .json režim.
+  </div>
+</div>
+
+<div class="ov" id="newOv" onclick="if(event.target===this)closeNew()">
+  <div class="modal">
+    <h2>Nový klient</h2>
+    <p>Založ kartu a otvor čistú analýzu. Údaje sa budú priebežne ukladať samé.</p>
+    <label>Meno a priezvisko</label>
+    <input id="nName" placeholder="napr. Martina Krnová" onkeydown="if(event.key==='Enter')createClient()">
+    <label>Vek (nepovinné)</label>
+    <input id="nAge" type="number" placeholder="napr. 32">
+    <div class="row">
+      <button onclick="closeNew()">Zrušiť</button>
+      <button class="go" onclick="createClient()">Vytvoriť a otvoriť →</button>
+    </div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="x"></linearGradient>
+</defs></svg>
+
+<script>
+const $=id=>document.getElementById(id);
+const DB_KEY="wm_clients";
+const fmtE=n=>new Intl.NumberFormat('sk-SK',{maximumFractionDigits:0}).format(Math.round(n))+" €";
+function load(){try{return JSON.parse(localStorage.getItem(DB_KEY)||"{}");}catch(e){return {};}}
+function save(db){localStorage.setItem(DB_KEY,JSON.stringify(db));}
+function uid(){return "c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function rel(ts){
+  if(!ts)return "—";
+  const d=(Date.now()-ts)/1000;
+  if(d<60)return "pred chvíľou";
+  if(d<3600)return "pred "+Math.floor(d/60)+" min";
+  if(d<86400)return "pred "+Math.floor(d/3600)+" h";
+  if(d<604800)return "pred "+Math.floor(d/86400)+" dňami";
+  return new Date(ts).toLocaleDateString('sk-SK');
+}
+function netOf(c){
+  const i=c.state?.inputs; if(!i)return null;
+  const v=k=>+i[k]||0;
+  if(!i.bKap&&!i.bInv&&!i.bNeh&&!i.bIne&&!i.bUver)return null;
+  return v("bKap")+v("bInv")+v("bNeh")+v("bIne")-v("bUver");
+}
+function goalsCount(c){return c.state?.goalState?Object.values(c.state.goalState).filter(g=>g&&g.on).length:0;}
+
+let menuOpen=null;
+function render(){
+  const db=load();
+  let arr=Object.entries(db).map(([id,c])=>({id,...c}));
+  const q=$("q").value.trim().toLowerCase();
+  if(q)arr=arr.filter(c=>(c.name||"").toLowerCase().includes(q));
+  const sort=$("sort").value;
+  arr.sort((a,b)=>{
+    if(sort==="name")return (a.name||"").localeCompare(b.name||"","sk");
+    if(sort==="net")return (netOf(b)||0)-(netOf(a)||0);
+    if(sort==="created")return (b.created||0)-(a.created||0);
+    return (b.updated||b.created||0)-(a.updated||a.created||0);
+  });
+  /* štatistiky */
+  const total=Object.keys(db).length;
+  const withNet=Object.values(db).map(netOf).filter(n=>n!=null);
+  const sumNet=withNet.reduce((a,b)=>a+b,0);
+  const week=Object.values(db).filter(c=>(c.updated||c.created||0)>Date.now()-604800000).length;
+  $("stats").innerHTML=`
+    <div class="stat"><div class="l">Klientov spolu</div><div class="v">${total}</div></div>
+    <div class="stat"><div class="l">Aktívni (7 dní)</div><div class="v gr">${week}</div></div>
+    <div class="stat"><div class="l">Spravovaný majetok</div><div class="v">${withNet.length?fmtE(sumNet):"—"}</div></div>
+    <div class="stat"><div class="l">Priemer na klienta</div><div class="v">${withNet.length?fmtE(sumNet/withNet.length):"—"}</div></div>`;
+
+  const g=$("grid");
+  if(!arr.length){
+    g.innerHTML=`<div class="empty"><div class="e-ic">📁</div><h3>${q?"Nič sa nenašlo":"Zatiaľ žiadni klienti"}</h3><p>${q?"Skús iné meno.":"Začni prvým klientom — založ kartu a otvorí sa čistá analýza."}</p>${q?"":'<button class="newbtn" onclick="openNew()">+ Nový klient</button>'}</div>`;
+    return;
+  }
+  g.innerHTML=arr.map(c=>{
+    const initial=(c.name||"?").trim().charAt(0).toUpperCase();
+    const net=netOf(c);
+    const gc=goalsCount(c);
+    return `<div class="ccard" onclick="openClient('${c.id}')">
+      <div class="thumb">
+        <svg class="topo" viewBox="0 0 240 108" preserveAspectRatio="none"><path d="M0,70 C60,50 120,82 180,60 C210,50 240,64 240,64"/><path d="M0,86 C60,68 120,98 180,76 C210,66 240,80 240,80"/></svg>
+        <span class="mono">${initial}</span>
+        <span class="badge">${rel(c.updated||c.created)}</span>
+      </div>
+      <div class="kebab" onclick="event.stopPropagation();toggleMenu('${c.id}')">⋯</div>
+      <div class="menu" id="menu-${c.id}" onclick="event.stopPropagation()">
+        <button onclick="openClient('${c.id}')">Otvoriť analýzu</button>
+        <button onclick="renameClient('${c.id}')">Premenovať</button>
+        <button onclick="exportClient('${c.id}')">Exportovať .json</button>
+        <button onclick="dupClient('${c.id}')">Duplikovať</button>
+        <button class="danger" onclick="delClient('${c.id}')">Vymazať</button>
+      </div>
+      <div class="body">
+        <div class="nm">${c.name||"Bez mena"}</div>
+        <div class="meta">${c.age?"👤 "+c.age+" r.":""}${gc?" · 🎯 "+gc+" "+(gc===1?"cieľ":gc<5?"ciele":"cieľov"):""}</div>
+        ${net!=null?`<div class="net"><span class="nv">${fmtE(net)}</span><span class="nl">čistý majetok</span></div>`:'<div class="net"><span class="nl" style="color:var(--gold)">nevyplnená bilancia</span></div>'}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function toggleMenu(id){
+  if(menuOpen&&menuOpen!==id)$("menu-"+menuOpen)?.classList.remove("open");
+  const m=$("menu-"+id); m.classList.toggle("open");
+  menuOpen=m.classList.contains("open")?id:null;
+}
+document.addEventListener("click",()=>{if(menuOpen){$("menu-"+menuOpen)?.classList.remove("open");menuOpen=null;}});
+
+function openClient(id){location.href="majetkova-analyza.html?client="+id;}
+function openNew(){$("newOv").classList.add("open");setTimeout(()=>$("nName").focus(),60);}
+function closeNew(){$("newOv").classList.remove("open");$("nName").value="";$("nAge").value="";}
+function createClient(){
+  const name=$("nName").value.trim();
+  if(!name){$("nName").focus();return;}
+  const db=load();
+  const id=uid();
+  db[id]={name,age:$("nAge").value||"",created:Date.now(),updated:Date.now(),state:{inputs:{cName:name}}};
+  save(db);
+  location.href="majetkova-analyza.html?client="+id;
+}
+function renameClient(id){
+  const db=load();const c=db[id];if(!c)return;
+  const nn=prompt("Nové meno klienta:",c.name||"");
+  if(nn===null)return;
+  c.name=nn.trim();c.updated=Date.now();
+  if(c.state&&c.state.inputs)c.state.inputs.cName=c.name;
+  save(db);render();
+}
+function delClient(id){
+  const db=load();const c=db[id];if(!c)return;
+  if(!confirm("Naozaj vymazať klienta „"+(c.name||"")+"\"? Tento krok sa nedá vrátiť."))return;
+  delete db[id];save(db);render();
+}
+function dupClient(id){
+  const db=load();const c=db[id];if(!c)return;
+  const nid=uid();
+  db[nid]=JSON.parse(JSON.stringify(c));
+  db[nid].name=(c.name||"Klient")+" (kópia)";
+  db[nid].created=Date.now();db[nid].updated=Date.now();
+  if(db[nid].state&&db[nid].state.inputs)db[nid].state.inputs.cName=db[nid].name;
+  save(db);render();
+}
+function exportClient(id){
+  const db=load();const c=db[id];if(!c||!c.state)return alert("Klient nemá uložené dáta.");
+  const blob=new Blob([JSON.stringify(c.state,null,1)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="analyza-"+(c.name||"klient").toLowerCase().replace(/\s+/g,"-")+".json";
+  a.click();
+}
+render();
+</script>
+</body>
+</html>

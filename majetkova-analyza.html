@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Majetková analýza — WealthMap™</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  /* Calvino → Fraunces · Gilroy → Montserrat */
+  :root{
+    --bg:#FBF3EA; --card:#F5EDE0; --white:#fff;
+    --ink:#1C1C1A; --muted:#6E6A5E; --black:#14150f;
+    --green:#2B6B4A; --green-l:#3E9A68; --glow:#5BC78A;
+    --gold:#9C8B5E; --amber:#D9A441; --red:#C9573F;
+    --line:rgba(17,18,16,.14); --hair:rgba(17,18,16,.08);
+    --ds:'Playfair Display',Georgia,serif; --bd:'Montserrat',system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--bd);font-size:14.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:var(--ds);font-weight:600;letter-spacing:-.005em;line-height:1.14}
+
+  /* ===== TOOLBAR ===== */
+  .toolbar{position:sticky;top:0;z-index:50;background:rgba(251,243,234,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--hair)}
+  .tb-in{max-width:920px;margin:0 auto;padding:0 26px;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .logo{display:flex;align-items:center;gap:9px;font-family:var(--ds);font-size:15.5px}
+  .logo span{color:var(--muted);font-family:var(--bd);font-size:9px;letter-spacing:.2em;text-transform:uppercase;margin-top:3px}
+  .tb-btns{display:flex;gap:8px}
+  .tbtn{font-family:var(--bd);font-size:11.5px;font-weight:800;padding:9px 15px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);transition:all .18s}
+  .tbtn:hover{box-shadow:0 6px 16px rgba(17,18,16,.1);transform:translateY(-1px)}
+  .tbtn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+  .tbtn.primary:hover{background:var(--green-l)}
+
+  .doc{max-width:920px;margin:0 auto;padding:54px 26px 90px}
+
+  /* ===== HLAVIČKA DOKUMENTU ===== */
+  .dochead{border-bottom:2px solid var(--ink);padding-bottom:34px;margin-bottom:14px}
+  .dochead .kick{font-size:10px;font-weight:900;letter-spacing:.26em;text-transform:uppercase;color:var(--green)}
+  .dochead h1{font-size:clamp(32px,5vw,46px);margin-top:10px}
+  .meta-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin-top:28px}
+  .mfield label{display:block;font-size:9.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .mfield input{width:100%;border:none;border-bottom:1.5px solid var(--line);background:transparent;font-family:var(--ds);font-size:17px;color:var(--ink);padding:5px 0;outline:none;transition:border .2s}
+  .mfield input:focus{border-color:var(--green)}
+
+  /* ===== SEKCIE ===== */
+  section{padding:46px 0;border-bottom:1px solid var(--hair)}
+  section:last-of-type{border:none}
+  .sh{display:flex;align-items:baseline;gap:18px;margin-bottom:8px}
+  .sh .num{font-family:var(--ds);font-weight:500;font-style:italic;font-size:42px;color:var(--green);opacity:.5;line-height:1}
+  .sh h2{font-size:clamp(21px,3vw,27px)}
+  .slead{color:var(--muted);font-size:13px;font-weight:600;margin:0 0 26px 62px;max-width:600px}
+
+  /* inputs */
+  .igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 26px;margin-left:62px}
+  .ifield label{display:block;font-size:9.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .ifield .iw{display:flex;align-items:baseline;gap:6px;border-bottom:1.5px solid var(--line);transition:border .2s}
+  .ifield .iw:focus-within{border-color:var(--green)}
+  .ifield input{width:100%;border:none;background:transparent;font-family:var(--bd);font-size:17px;font-weight:800;color:var(--ink);padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+  .ifield .unit{font-size:11px;font-weight:700;color:var(--muted)}
+  .derived{display:flex;gap:14px;flex-wrap:wrap;margin:26px 0 0 62px}
+  .dv{background:var(--black);color:var(--card);border-radius:12px;padding:14px 22px;min-width:170px}
+  .dv.gr{background:var(--green);color:#fff}
+  .dv .l{font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;opacity:.65}
+  .dv .v{font-family:var(--bd);font-weight:800;font-size:19px;letter-spacing:-.01em;margin-top:3px;font-variant-numeric:tabular-nums}
+
+  /* ciele + kroky */
+  .rowlist{margin-left:62px}
+  .rl-row{display:grid;grid-template-columns:1fr 150px 90px 30px;gap:14px;align-items:end;padding:9px 0;border-bottom:1px solid var(--hair)}
+  .rl-row input{border:none;background:transparent;font-family:var(--bd);font-weight:700;font-size:14px;color:var(--ink);outline:none;padding:4px 0;border-bottom:1.5px solid transparent}
+  .rl-row input:focus{border-color:var(--green)}
+  .rl-row .del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:4px}
+  .rl-row .del:hover{color:var(--red)}
+  .addbtn{margin:14px 0 0 62px;background:none;border:1.5px dashed var(--line);border-radius:10px;padding:10px 18px;font-family:var(--bd);font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;transition:all .2s}
+  .addbtn:hover{color:var(--green);border-color:var(--green)}
+
+  textarea{width:calc(100% - 62px);margin-left:62px;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:16px 18px;font-family:var(--bd);font-size:14px;font-weight:600;color:var(--ink);line-height:1.7;outline:none;resize:vertical;min-height:110px;transition:border .2s}
+  textarea:focus{border-color:var(--green)}
+
+  /* ===== SKLADAČKA ===== */
+  .builder{margin-left:62px}
+  .frow{display:grid;grid-template-columns:1fr 220px 64px;gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair)}
+  .frow .fname{display:flex;align-items:center;gap:10px}
+  .frow .sw{width:12px;height:12px;border-radius:4px;flex-shrink:0}
+  .frow .fname input{border:none;background:transparent;font-family:var(--bd);font-weight:800;font-size:13.5px;color:var(--ink);outline:none;width:100%;border-bottom:1.5px solid transparent;padding:3px 0}
+  .frow .fname input:focus{border-color:var(--green)}
+  .frow .fname .since{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
+  input[type=range]{width:100%;appearance:none;height:5px;border-radius:3px;background:rgba(17,18,16,.1);outline:none}
+  input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:var(--green);border:4px solid #fff;box-shadow:0 2px 8px rgba(17,18,16,.3);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--green);border:4px solid #fff;cursor:pointer}
+  .frow .wv{font-weight:900;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+  .wsum{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:10px;font-size:12px;font-weight:800}
+  .wsum .ok{color:var(--green)} .wsum .bad{color:var(--red)}
+
+  .bparams{display:grid;grid-template-columns:1fr 1fr auto;gap:18px;margin-top:24px;align-items:end}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{padding:8px 15px;border-radius:100px;font-size:11.5px;font-weight:800;color:var(--muted);background:#fff;border:1.5px solid var(--line);cursor:pointer;transition:all .18s}
+  .chip:hover{color:var(--ink)}
+  .chip.active{background:var(--black);color:var(--card);border-color:var(--black)}
+
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px}
+  .mc{background:#fff;border:1px solid var(--hair);border-radius:13px;padding:15px 16px;text-align:center}
+  .mc .l{font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .mc .v{font-family:var(--bd);font-weight:800;font-size:19px;letter-spacing:-.01em;margin-top:4px;font-variant-numeric:tabular-nums}
+  .mc.hl{background:var(--green);border-color:var(--green);color:#fff}
+  .mc.hl .l{color:rgba(255,255,255,.7)}
+  .mc .v.neg{color:var(--red)}
+  .mc.hl .v.neg{color:#ffd9d0}
+
+  .chartbox{position:relative;background:#fff;border:1px solid var(--hair);border-radius:16px;padding:20px 16px 10px;margin-top:16px}
+  .chartbox .ct{display:flex;justify-content:space-between;align-items:baseline;padding:0 8px 10px}
+  .chartbox .ct b{font-size:12.5px;font-weight:900}
+  .chartbox .ct span{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  #bChart,#ddChart,#scChart{width:100%;height:auto;display:block;touch-action:none}
+  .ch-txt{font-family:'Plus Jakarta Sans';font-size:11px;font-weight:700;fill:var(--muted)}
+  .ch-grid{stroke:rgba(17,18,16,.06);stroke-width:1}
+  .tt{position:absolute;pointer-events:none;background:var(--black);color:var(--card);border-radius:10px;padding:10px 14px;font-size:11.5px;font-weight:700;display:none;white-space:nowrap;z-index:5;box-shadow:0 12px 28px rgba(17,18,16,.3)}
+  .tt .d{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:3px}
+  .tt .g{color:var(--glow)}
+
+  /* ===== SCENÁRE ===== */
+  .scgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 20px 62px}
+  .scc{border-radius:14px;padding:18px 20px;color:#fff}
+  .scc.p{background:#8a8378} .scc.e{background:var(--green)} .scc.o{background:var(--black)}
+  .scc .l{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+  .scc .rate{display:flex;align-items:baseline;gap:4px;margin-top:6px}
+  .scc .rate input{width:62px;border:none;border-bottom:1.5px solid rgba(255,255,255,.4);background:transparent;font-family:'Plus Jakarta Sans';font-size:19px;font-weight:900;color:#fff;outline:none;text-align:right}
+  .scc .rate span{font-weight:800}
+  .scc .end{font-family:var(--bd);font-weight:800;font-size:20px;letter-spacing:-.01em;margin-top:10px;border-top:1px solid rgba(255,255,255,.25);padding-top:9px;font-variant-numeric:tabular-nums}
+  .scc.o .end{color:var(--glow)}
+
+
+  /* ===== INTERAKTÍVNE CIELE ===== */
+  .gchips{display:flex;flex-wrap:wrap;gap:9px;margin-left:62px}
+  .gchip{display:flex;align-items:center;gap:9px;padding:12px 18px;border-radius:13px;background:#fff;border:1.5px solid var(--line);font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;user-select:none}
+  .gchip:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(17,18,16,.08)}
+  .gchip.on{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 10px 24px rgba(43,107,74,.3)}
+  .gchip i{font-style:normal;font-size:16px}
+  .gblocks{margin:22px 0 0 62px;display:flex;flex-direction:column;gap:14px}
+  .gblock{background:#fff;border:1px solid var(--hair);border-radius:16px;padding:22px 24px;animation:gIn .35s ease}
+  @keyframes gIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .gblock .gh{display:flex;align-items:center;gap:10px;font-family:var(--ds);font-weight:600;font-size:18px;margin-bottom:16px}
+  .gblock .gh i{font-style:normal;font-size:19px}
+  .gq{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 24px}
+  .gq .ifield input{font-size:15px}
+
+  /* ===== AKTUÁLNE PORTFÓLIO ===== */
+  .pchips{display:flex;flex-wrap:wrap;gap:9px;margin-left:62px}
+  .pchip{display:flex;align-items:center;gap:9px;padding:11px 17px;border-radius:13px;background:#fff;border:1.5px solid var(--line);font-size:12.5px;font-weight:800;cursor:pointer;transition:all .2s;user-select:none}
+  .pchip:hover{transform:translateY(-2px)}
+  .pchip .pdot{width:10px;height:10px;border-radius:50%}
+  .pchip i{font-size:15px}
+  .pchip.on{background:var(--black);border-color:var(--black);color:#fff}
+  .pblock{background:#fff;border:1px solid var(--hair);border-radius:16px;padding:22px 24px;animation:gIn .35s ease;border-top:4px solid var(--green)}
+  .pblock .gh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+  .pblock .gh b{font-family:var(--ds);font-weight:600;font-size:18px}
+  .pblock .feenote{font-size:11px;font-weight:700;color:var(--muted);background:var(--card);border-radius:8px;padding:6px 12px}
+  .pblock .gq{margin-top:14px}
+  @media(max-width:760px){.gchips,.gblocks,.pchips{margin-left:0}.gq{grid-template-columns:1fr 1fr}}
+
+
+  /* ===== KALKULAČKY MODAL ===== */
+  .calc-ov{position:fixed;inset:0;background:rgba(20,21,15,.5);backdrop-filter:blur(6px);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:5vh 20px;overflow-y:auto}
+  .calc-ov.open{display:flex}
+  .calc-sheet{background:var(--bg);border-radius:24px;max-width:1060px;width:100%;padding:30px 32px 34px;box-shadow:0 40px 100px rgba(17,18,16,.35);position:relative;animation:gIn .3s ease}
+  .calc-x{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;background:var(--black);color:var(--card);border:none;font-size:15px;cursor:pointer;transition:transform .2s}
+  .calc-x:hover{transform:rotate(90deg)}
+  .calc-tabs{display:flex;gap:7px;margin-bottom:24px}
+  .ctab{padding:10px 19px;border-radius:100px;font-size:12.5px;font-weight:800;background:#fff;border:1.5px solid var(--line);color:var(--muted);cursor:pointer;transition:all .2s}
+  .ctab.active{background:var(--green);border-color:var(--green);color:#fff}
+  .cpane{display:none} .cpane.active{display:block}
+  .cpane iframe{width:100%;height:72vh;border:none;border-radius:16px;background:#fff;box-shadow:var(--sh)}
+  .calc-tabs{flex-wrap:wrap}
+  .calc-sheet .igrid,.calc-sheet .scgrid{margin-left:0}
+  .calc-sheet .chartbox{margin-left:0}
+
+
+  /* ===== RIZIKOVÝ PROFIL ===== */
+  .risk-row{padding:13px 0;border-bottom:1px solid var(--hair)}
+  .risk-row .rq{font-size:13.5px;font-weight:800;margin-bottom:9px}
+  .risk-row .rq i{font-style:normal;margin-right:7px}
+  .stress-v{font-family:var(--ds);font-size:22px;margin-top:4px}
+  .ok2{color:var(--green)} .warn2{color:var(--amber)} .bad2{color:var(--red)}
+
+
+  /* ===== POROVNANIE + CIEĽOVÁ MATEMATIKA ===== */
+  .cmp-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .cmp-c{background:#fff;border:1px solid var(--hair);border-left:4px solid var(--muted);border-radius:12px;padding:12px 16px}
+  .cmp-c .n{font-size:11px;font-weight:900}
+  .cmp-c .vv{font-family:var(--bd);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;margin-top:2px}
+  .cmp-c .dlt{font-size:11px;font-weight:800;margin-top:1px}
+  .gmath{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:12.5px;font-weight:700}
+  .gmath b{color:var(--green)}
+  .gm-sum{background:var(--black);color:var(--card);border-radius:16px;padding:20px 24px;display:flex;gap:26px;flex-wrap:wrap;align-items:center}
+  .gm-sum .gs-i .l{font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .gm-sum .gs-i .v{font-family:var(--bd);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;margin-top:2px}
+  .gm-sum .verdict{margin-left:auto;font-size:12px;font-weight:800;max-width:300px;line-height:1.5}
+  @media(max-width:760px){.cmp-strip{grid-template-columns:1fr}#goalMath{margin-left:0}}
+
+
+  /* ===== ASISTENT (predajné otázky pre nováčika) ===== */
+  .tbtn.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+  .asist{display:none;margin:14px 0 4px 62px;background:linear-gradient(135deg,#2B6B4A,#1d4a33);color:#fff;border-radius:14px;padding:16px 20px;box-shadow:0 12px 30px rgba(43,107,74,.28);animation:gIn .3s ease}
+  body.asist-on .asist{display:block}
+  .asist .ah{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;opacity:.8;margin-bottom:8px}
+  .asist ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .asist li{font-size:13px;font-weight:600;line-height:1.5;padding-left:20px;position:relative}
+  .asist li::before{content:"„";position:absolute;left:0;font-family:var(--ds);font-size:22px;line-height:1;top:-2px;opacity:.5}
+  .asist li b{font-weight:800}
+  .asist .tip{margin-top:10px;font-size:11.5px;font-weight:600;opacity:.85;border-top:1px solid rgba(255,255,255,.2);padding-top:9px}
+  @media(max-width:760px){.asist{margin-left:0}}
+
+  /* ===== PRINT ===== */
+  .print-only{display:none}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff;font-size:12px}
+    .toolbar,.no-print,.addbtn,.del,input[type=range],.chips,.wsum,.gchips,.pchips,.calc-ov,.asist{display:none !important}
+    .gm-sum{break-inside:avoid}
+    .print-only{display:block}
+    .doc{padding:0;max-width:none}
+    section{padding:22px 0;break-inside:avoid}
+    .chartbox,.metrics,.dv{break-inside:avoid}
+    .frow{grid-template-columns:1fr 70px}
+    .frow .wv{grid-column:2}
+    textarea{border:none;padding:0;background:transparent;min-height:0}
+    .dochead{padding-bottom:20px}
+    .scc .rate input{border:none}
+    .mfield input,.ifield .iw,.rl-row input{border-color:transparent !important}
+  }
+
+  @media(max-width:760px){
+    .meta-grid,.igrid{grid-template-columns:1fr 1fr}
+    .metrics{grid-template-columns:repeat(2,1fr)}
+    .scgrid{grid-template-columns:1fr;margin-left:0}
+    .slead,.igrid,.rowlist,.builder,.derived{margin-left:0}
+    textarea{width:100%;margin-left:0}
+    .rl-row{grid-template-columns:1fr 90px 64px 26px}
+    .bparams{grid-template-columns:1fr}
+    .frow{grid-template-columns:1fr;gap:8px}
+  }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="pg-overlay" style="position:fixed;inset:0;z-index:99999;background:#FBF3EA;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',system-ui,sans-serif">
+  <div style="background:#fff;border:1px solid rgba(17,18,16,.1);border-radius:16px;padding:48px 40px;width:100%;max-width:380px;box-shadow:0 30px 80px rgba(17,18,16,.12);text-align:center">
+    <div style="font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:600;margin-bottom:6px;color:#1C1C1A">JSmentor Nástroje</div>
+    <div style="font-size:13px;color:#6E6A5E;margin-bottom:32px">Zadajte prístupové heslo</div>
+    <input id="pg-input" type="password" placeholder="Heslo" autocomplete="current-password"
+      style="width:100%;padding:13px 16px;border:1.5px solid rgba(17,18,16,.15);border-radius:10px;font-size:15px;font-family:inherit;outline:none;background:#FBF3EA;color:#1C1C1A;transition:border-color .2s"
+      onfocus="this.style.borderColor='#2B6B4A'" onblur="this.style.borderColor='rgba(17,18,16,.15)'"
+      onkeydown="if(event.key==='Enter')pgSubmit()">
+    <div id="pg-err" style="color:#C9573F;font-size:12.5px;margin-top:10px;min-height:18px"></div>
+    <button onclick="pgSubmit()"
+      style="margin-top:16px;width:100%;padding:14px;background:#2B6B4A;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .2s"
+      onmouseover="this.style.background='#3E9A68'" onmouseout="this.style.background='#2B6B4A'">
+      Vstúpiť
+    </button>
+  </div>
+</div>
+<script>
+  (function(){
+    if(sessionStorage.getItem('pg_auth')==='1'){
+      document.getElementById('pg-overlay').style.display='none';
+    }
+  })();
+  function pgSubmit(){
+    var v=document.getElementById('pg-input').value;
+    if(v==='Ivan123.'){
+      sessionStorage.setItem('pg_auth','1');
+      document.getElementById('pg-overlay').style.display='none';
+    } else {
+      var e=document.getElementById('pg-err');
+      e.textContent='Nesprávne heslo. Skúste znova.';
+      document.getElementById('pg-input').value='';
+      document.getElementById('pg-input').focus();
+    }
+  }
+</script>
+<!-- END PASSWORD GATE -->
+
+<div class="toolbar no-print">
+  <div class="tb-in">
+    <a href="dashboard.html" class="tbtn no-print" id="clientHud" style="display:none;align-items:center;gap:8px;text-decoration:none;margin-right:4px">← <b id="hudName" style="font-weight:800"></b><span id="saveBadge" style="opacity:0;transition:opacity .3s;color:var(--green);font-weight:800;font-size:10px">✓ uložené</span></a>
+    <div class="logo"><img src="data:image/png;base64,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" alt="" style="height:27px;width:auto"><img src="data:image/png;base64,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" alt="wealthMap" style="height:17px;width:auto;margin-left:2px"><span>Analýza</span></div>
+    <div class="tb-btns">
+      <button class="tbtn" id="asistBtn" onclick="toggleAsist()">🎓 Asistent</button>
+      <button class="tbtn" onclick="openCalc()">🧮 Kalkulačky</button>
+      <button class="tbtn" onclick="saveJSON()">💾 Uložiť</button>
+      <button class="tbtn" onclick="document.getElementById('loadFile').click()">📂 Načítať</button>
+      <input type="file" id="loadFile" accept=".json" style="display:none" onchange="loadJSON(this)">
+      <button class="tbtn primary" onclick="window.print()">🖨️ Export PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="doc">
+  <div class="dochead">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><img src="data:image/png;base64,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" alt="" style="height:34px;width:auto"><img src="data:image/png;base64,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" alt="wealthMap" style="height:21px;width:auto"></div>
+    <span class="kick">JS investor · WealthMap™</span>
+    <h1>Majetková analýza</h1>
+    <div class="meta-grid">
+      <div class="mfield"><label>Klient</label><input id="cName" data-save placeholder="Meno a priezvisko"></div>
+      <div class="mfield"><label>Dátum analýzy</label><input id="cDate" data-save placeholder="jún 2026"></div>
+      <div class="mfield"><label>Pripravil</label><input id="cAdvisor" data-save value="Ivan Jašík"></div>
+    </div>
+  </div>
+
+  <!-- 01 BILANCIA -->
+  <section>
+    <div class="sh"><span class="num">01</span><h2>Osobná bilancia</h2></div>
+    <p class="slead">Všetok majetok a záväzky na jednom mieste — východiskový bod celej analýzy.</p>
+    <div class="asist"><div class="ah">🎓 Spýtaj sa klienta</div><ul>
+   <li>Koľko máš momentálne na <b>bežnom a sporiacom účte</b> dokopy? Aj termínované vklady.</li>
+   <li>Máš nejaké <b>investície</b> — fondy, ETF, akcie, krypto, 2./3. pilier?</li>
+   <li>Vlastníš <b>nehnuteľnosť</b>? Aká je jej dnešná trhová hodnota?</li>
+   <li>Splácaš nejaké <b>úvery</b> — hypotéka, spotrebák, leasing? Koľko mesačne a koľko zostáva?</li>
+   <li>Aký máš <b>čistý mesačný príjem</b> a koľko ti zhruba ostane po všetkých výdavkoch?</li></ul>
+   <div class="tip">💡 Cieľ: získať reálny obraz. Ľudia podceňujú výdavky — pýtaj sa konkrétne (nájom, jedlo, auto, predplatné).</div></div>
+    <div class="igrid">
+      <div class="ifield"><label>💰 Kapitál (účty, sporenie)</label><div class="iw"><input type="number" id="bKap" data-save value="0"><span class="unit">€</span></div></div>
+      <div class="ifield"><label>📈 Investície</label><div class="iw"><input type="number" id="bInv" data-save value="0"><span class="unit">€</span></div></div>
+      <div class="ifield"><label>🏠 Nehnuteľnosti</label><div class="iw"><input type="number" id="bNeh" data-save value="0"><span class="unit">€</span></div></div>
+      <div class="ifield"><label>📦 Iné aktíva</label><div class="iw"><input type="number" id="bIne" data-save value="0"><span class="unit">€</span></div></div>
+      <div class="ifield"><label>🏦 Úvery spolu</label><div class="iw"><input type="number" id="bUver" data-save value="0"><span class="unit">€</span></div></div>
+    </div>
+    <div class="igrid" style="margin-top:18px">
+      <div class="ifield"><label>Mesačný príjem</label><div class="iw"><input type="number" id="bPrij" data-save value="0"><span class="unit">€</span></div></div>
+      <div class="ifield"><label>Mesačný výdaj</label><div class="iw"><input type="number" id="bVyd" data-save value="0"><span class="unit">€</span></div></div>
+      <div class="ifield"><label>Splátky úverov</label><div class="iw"><input type="number" id="bSplatky" data-save value="0"><span class="unit">€/mes.</span></div></div>
+    </div>
+    <div class="derived">
+      <div class="dv gr"><div class="l">Čistý majetok</div><div class="v" id="dNet">—</div></div>
+      <div class="dv"><div class="l">Mesačný prebytok</div><div class="v" id="dDiff">—</div></div>
+      <div class="dv"><div class="l">Miera úspor</div><div class="v" id="dSave">—</div></div>
+      <div class="dv"><div class="l">Rezerva vydrží</div><div class="v" id="dRez">—</div></div>
+      <div class="dv" style="background:var(--gold)"><div class="l">Bonita — max. hypotéka</div><div class="v" id="dBon">—</div></div>
+    </div>
+  </section>
+
+  <!-- 02 CIELE -->
+  <section>
+    <div class="sh"><span class="num">02</span><h2>Ciele klienta</h2></div>
+    <p class="slead">Označ, čo klient rieši — ku každému cieľu sa otvoria jeho otázky.</p>
+    <div class="asist"><div class="ah">🎓 Otvor tému cieľov</div><ul>
+   <li>Keby si o 10 – 15 rokov pozrel na svoj život, <b>čo by si chcel mať vyriešené</b>?</li>
+   <li>Plánuješ vlastné <b>bývanie</b>, alebo ho už máš a chceš hypotéku splatiť skôr?</li>
+   <li>Máš <b>deti</b> alebo ich plánuješ? Chceš im niečo nasporiť na štart?</li>
+   <li>Predstav si, že nemusíš pracovať pre peniaze — <b>akú rentu</b> by si chcel mesačne?</li></ul>
+   <div class="tip">💡 Nechaj klienta snívať nahlas, až potom čísla. Emócia → cieľ → suma → plán.</div></div>
+    <div class="gchips" id="gChips"></div>
+    <div class="gblocks" id="gBlocks"></div>
+    <div id="goalMath" style="margin:18px 0 0 62px"></div>
+  </section>
+
+  <!-- 03 AKTUÁLNE PORTFÓLIO -->
+  <section>
+    <div class="sh"><span class="num">03</span><h2>Aktuálne portfólio</h2></div>
+    <p class="slead">Kde už klient investuje — označ poskytovateľov a zapíš stav. Poplatky sa zobrazia automaticky.</p>
+    <div class="asist"><div class="ah">🎓 Zmapuj súčasný stav</div><ul>
+   <li>Cez <b>koho teraz investuješ</b> alebo sporíš? Banka, poradca, appka?</li>
+   <li>Vieš, <b>aké poplatky</b> tam platíš? (väčšina nevie — to je tvoj priestor)</li>
+   <li>Koľko ti to <b>reálne zarobilo</b> za posledné roky?</li>
+   <li>Si s tým <b>spokojný</b>, alebo máš pocit, že to môže byť lepšie?</li></ul>
+   <div class="tip">💡 Needieskredituj konkurenciu priamo. Nechaj čísla a poplatkové porovnanie hovoriť za teba.</div></div>
+    <div class="pchips" id="pChips"></div>
+    <div class="gblocks" id="pBlocks"></div>
+  </section>
+
+  <!-- 04 FINANČNÉ PRODUKTY -->
+  <section>
+    <div class="sh"><span class="num">04</span><h2>Finančné produkty</h2></div>
+    <p class="slead">Čo má klient zazmluvnené — dôchodok, úvery, poistenie. Označ, čo má, a otvoria sa otázky k danému produktu.</p>
+    <div class="pchips" id="prodChips"></div>
+    <div class="gblocks" id="prodBlocks"></div>
+  </section>
+
+  <!-- 05 SKLADAČKA -->
+  <section>
+    <div class="sh"><span class="num">05</span><h2>Skladačka portfólia</h2></div>
+    <p class="slead">Reálne historické dáta fondov. Nastav váhy a parametre — všetko sa prepočíta okamžite na skutočných denných pohyboch.</p>
+    <div class="asist"><div class="ah">🎓 Pri prezentácii skladačky</div><ul>
+   <li>Ukáž <b>reálnu históriu</b>, nie sľuby: „Toto sa naozaj stalo, nie čo ti niekto nasľubuje."</li>
+   <li>Pri drawdown grafe: „Vidíš tento prepad? Kto vydržal, <b>vždy sa to vrátilo</b>."</li>
+   <li>Zapni <b>porovnanie s konkurenciou</b> — nech klient sám vidí rozdiel po poplatkoch.</li></ul>
+   <div class="tip">💡 Najsilnejší moment konzultácie. Daj klientovi prejsť prstom po grafe — nech to zažije.</div></div>
+    <div class="builder">
+      <div id="fundRows"></div>
+      <div class="wsum no-print">Súčet váh: <span id="wSum">100 %</span></div>
+
+      <div class="no-print" style="margin-top:18px">
+        <label style="display:block;font-size:9.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Porovnať so stratégiami konkurencie (vrátane ich ročných poplatkov)</label>
+        <div class="chips" id="compChips"></div>
+      </div>
+      <div id="compStrip"></div>
+
+      <div class="bparams no-print">
+        <div class="ifield"><label>Jednorazová investícia</label><div class="iw"><input type="number" id="pV0" data-save value="10000"><span class="unit">€</span></div></div>
+        <div class="ifield"><label>Mesačný vklad</label><div class="iw"><input type="number" id="pM" data-save value="0"><span class="unit">€</span></div></div>
+        <div>
+          <label style="display:block;font-size:9.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Obdobie</label>
+          <div class="chips" id="perChips">
+            <span class="chip active" data-y="0">Max</span>
+            <span class="chip" data-y="15">15 r.</span>
+            <span class="chip" data-y="10">10 r.</span>
+            <span class="chip" data-y="5">5 r.</span>
+            <span class="chip" data-y="1">1 rok</span>
+            <span class="chip" data-y="ytd">Od zač. roka</span>
+          </div>
+        </div>
+      </div>
+      <p class="print-only" id="printParams" style="margin-top:14px;font-size:11px;font-weight:700;color:var(--muted)"></p>
+
+      <div class="metrics" id="metrics"></div>
+
+      <div class="chartbox">
+        <div class="ct"><b>📈 Vývoj portfólia</b><span id="chartRange">—</span></div>
+        <svg id="bChart" viewBox="0 0 1000 360"></svg>
+        <div class="tt" id="bTT"></div>
+      </div>
+      <div class="chartbox">
+        <div class="ct"><b>📉 Poklesy od vrcholu (drawdown)</b><span>kedy a o koľko portfólio kleslo</span></div>
+        <svg id="ddChart" viewBox="0 0 1000 170"></svg>
+        <div class="tt" id="ddTT"></div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- 06 STRESS TEST -->
+  <section>
+    <div class="sh"><span class="num">06</span><h2>Stress test domácnosti</h2></div>
+    <p class="slead">Tri nárazy, ktoré raz prídu — a čo by spravili s rozpočtom klienta. Počíta sa automaticky z bilancie a zo skladačky.</p>
+    <div class="gblocks" style="margin-top:0" id="stressCards"></div>
+  </section>
+
+  <!-- 07 VÝVOJ MAJETKU -->
+  <section>
+    <div class="sh"><span class="num">07</span><h2>Vývoj majetku</h2></div>
+    <p class="slead">Čistý majetok naprieč revíziami — graf, ktorý ukáže, že spolupráca funguje. Dnešok sa dopĺňa automaticky z bilancie.</p>
+    <div class="rowlist" id="nwList"></div>
+    <button class="addbtn no-print" onclick="addNW()">+ Pridať revíziu</button>
+    <div class="chartbox" style="margin:18px 0 0 62px"><svg id="nwChart" viewBox="0 0 1000 260"></svg></div>
+  </section>
+
+  <!-- 08 RIZIKOVÝ PROFIL -->
+  <section>
+    <div class="sh"><span class="num">08</span><h2>Rizikový profil</h2></div>
+    <p class="slead">Dve vrstvy: <b>tolerancia</b> (ako klient prepady znáša) a <b>kapacita</b> (čo si reálne môže dovoliť — ráta sa z bilancie). Portfólio staviame na tej nižšej z nich.</p>
+    <div class="builder" id="riskQs"></div>
+    <div class="derived" style="margin-top:24px">
+      <div class="dv"><div class="l">Tolerancia rizika</div><div class="v" id="rTol">—</div></div>
+      <div class="dv"><div class="l">Kapacita rizika (z bilancie)</div><div class="v" id="rCap2">—</div></div>
+      <div class="dv gr"><div class="l">Odporúčaná akciová zložka</div><div class="v" id="rEq">—</div></div>
+    </div>
+    <p class="print-only" id="riskPrint" style="margin:12px 0 0 62px;font-size:11px;font-weight:700;color:var(--muted)"></p>
+    <p style="margin:14px 0 0 62px;font-size:12px;font-weight:600;color:var(--muted);max-width:660px" id="rNote2"></p>
+  </section>
+
+  <!-- 09 ZÁVER -->
+  <section>
+    <div class="sh"><span class="num">09</span><h2>Odporúčania a ďalšie kroky</h2></div>
+    <p class="slead">Zhrnutie z konzultácie — čo sme sa dohodli a kto čo urobí.</p>
+    <textarea id="notes" data-save placeholder="Poznámky z konzultácie, odporúčania, dohodnuté zmeny..."></textarea>
+    <div class="rowlist" id="stepList" style="margin-top:22px"></div>
+    <button class="addbtn no-print" onclick="addStep()">+ Pridať krok</button>
+  </section>
+
+  <p style="font-size:10.5px;color:var(--muted);line-height:1.7;margin-top:30px">Modelový prepočet na historických dátach fondov — historické výnosy nie sú zárukou budúcich. Skladačka počíta s mesačným rebalansingom a nezohľadňuje dane a poplatky, ak nie je uvedené inak. Dokument je pripravený individuálne pre klienta a neslúži ako pokyn na nákup. © 2026 JS investor · wealthMap Slovensko</p>
+</div>
+<!-- ===== KALKULAČKY (modal) ===== -->
+<div class="calc-ov no-print" id="calcOv" onclick="if(event.target===this)closeCalc()">
+  <div class="calc-sheet">
+    <button class="calc-x" onclick="closeCalc()">✕</button>
+    <div class="calc-tabs">
+      <span class="ctab active" data-c="inv" onclick="calcTab('inv',this)">🔮 Scenáre</span>
+      <span class="ctab" data-c="kinv" onclick="calcTab('kinv',this)">💰 Investičná</span>
+      <span class="ctab" data-c="krenta" onclick="calcTab('krenta',this)">🏖️ Rentová</span>
+      <span class="ctab" data-c="khypo" onclick="calcTab('khypo',this)">🏠 Hypo Smart</span>
+      <span class="ctab" data-c="kuver" onclick="calcTab('kuver',this)">🏦 Bonita</span>
+      <span class="ctab" data-c="kmzda" onclick="calcTab('kmzda',this)">🧾 Mzdová</span>
+    </div>
+    <div class="cpane active" id="cp-inv">
+      <div class="igrid" style="margin-bottom:22px">
+      <div class="ifield"><label>Jednorazovo</label><div class="iw"><input type="number" id="sV0" data-save value="10000"><span class="unit">€</span></div></div>
+      <div class="ifield"><label>Mesačne</label><div class="iw"><input type="number" id="sM" data-save value="300"><span class="unit">€</span></div></div>
+      <div class="ifield"><label>Horizont</label><div class="iw"><input type="number" id="sY" data-save value="25"><span class="unit">rokov</span></div></div>
+    </div>
+    <div class="scgrid">
+      <div class="scc p"><div class="l">Pesimistický</div><div class="rate"><input type="number" id="rP" data-save value="5" step="0.5"><span>% p.a.</span></div><div class="end" id="eP">—</div></div>
+      <div class="scc e"><div class="l">Očakávaný</div><div class="rate"><input type="number" id="rE" data-save value="9" step="0.5"><span>% p.a.</span></div><div class="end" id="eE">—</div></div>
+      <div class="scc o"><div class="l">Optimistický</div><div class="rate"><input type="number" id="rO" data-save value="12" step="0.5"><span>% p.a.</span></div><div class="end" id="eO">—</div></div>
+    </div>
+    <div class="chartbox">
+      <div class="ct"><b>🔮 Vejár scenárov</b><span id="scRange">—</span></div>
+      <svg id="scChart" viewBox="0 0 1000 330"></svg>
+        <div class="tt" id="scTT"></div>
+    </div>
+    </div>
+    <div class="cpane" id="cp-kinv">
+      <div class="igrid" style="margin:0 0 20px">
+        <div class="ifield"><label>Jednorazová investícia</label><div class="iw"><input type="number" id="kiV0" value="10000"><span class="unit">€</span></div></div>
+        <div class="ifield"><label>Mesačný vklad</label><div class="iw"><input type="number" id="kiM" value="200"><span class="unit">€</span></div></div>
+        <div class="ifield"><label>Horizont</label><div class="iw"><input type="number" id="kiY" value="20"><span class="unit">rokov</span></div></div>
+        <div class="ifield"><label>Výnos</label><div class="iw"><input type="number" id="kiR" value="8" step="0.5"><span class="unit">% p.a.</span></div></div>
+        <div class="ifield"><label>Odhadovaná inflácia</label><div class="iw"><input type="number" id="kiInf" value="2.5" step="0.5"><span class="unit">% p.a.</span></div></div>
+      </div>
+      <div class="derived" style="margin:0 0 16px">
+        <div class="dv gr"><div class="l">Hodnota na konci</div><div class="v" id="kiOut">—</div></div>
+        <div class="dv"><div class="l">Tvoje vklady</div><div class="v" id="kiDep">—</div></div>
+        <div class="dv"><div class="l">Výnos</div><div class="v" id="kiGain">—</div></div>
+        <div class="dv" style="background:var(--gold)"><div class="l">V dnešných cenách</div><div class="v" id="kiReal">—</div></div>
+      </div>
+      <div class="chartbox" style="margin:0">
+        <div class="ct"><b>Rast investície</b><span>prejdi kurzorom po grafe</span></div>
+        <svg id="kiChart" viewBox="0 0 1000 280"></svg>
+        <div class="tt" id="kiTT"></div>
+      </div>
+    </div>
+    <div class="cpane" id="cp-krenta">
+      <div class="igrid" style="margin:0 0 20px">
+        <div class="ifield"><label>Aktuálny vek</label><div class="iw"><input type="number" id="krAge" value="30"><span class="unit">r.</span></div></div>
+        <div class="ifield"><label>Vek odchodu na rentu</label><div class="iw"><input type="number" id="krRet" value="60"><span class="unit">r.</span></div></div>
+        <div class="ifield"><label>Želaná renta (v dnešných cenách)</label><div class="iw"><input type="number" id="krRent" value="1500"><span class="unit">€/mes.</span></div></div>
+        <div class="ifield"><label>Dĺžka poberania</label><div class="iw"><input type="number" id="krDur" value="30"><span class="unit">rokov</span></div></div>
+        <div class="ifield"><label>Výnos</label><div class="iw"><input type="number" id="krR" value="8" step="0.5"><span class="unit">% p.a.</span></div></div>
+        <div class="ifield"><label>Inflácia</label><div class="iw"><input type="number" id="krInf" value="2.5" step="0.5"><span class="unit">% p.a.</span></div></div>
+        <div class="ifield"><label>Už mám zainvestované</label><div class="iw"><input type="number" id="krCap" value="10000"><span class="unit">€</span></div></div>
+        <div class="ifield"><label>Mesačný vklad</label><div class="iw"><input type="number" id="krM" value="300"><span class="unit">€</span></div></div>
+      </div>
+      <div class="derived" style="margin:0 0 14px">
+        <div class="dv"><div class="l">Potrebný kapitál pri odchode</div><div class="v" id="krNeed">—</div></div>
+        <div class="dv gr"><div class="l">Tvoj projektovaný kapitál</div><div class="v" id="krProj">—</div></div>
+        <div class="dv" id="krGapCard"><div class="l" id="krGapL">Chýba mesačne navyše</div><div class="v" id="krGapM">—</div></div>
+      </div>
+      <div style="background:#fff;border:1px solid var(--hair);border-radius:14px;padding:16px 20px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)"><span>Pripravenosť na rentu</span><span id="krPctT">—</span></div>
+        <div style="height:12px;background:rgba(17,18,16,.08);border-radius:8px;overflow:hidden;margin-top:8px"><div id="krBar" style="height:100%;width:0;background:linear-gradient(90deg,#2B6B4A,#5BC78A);border-radius:8px;transition:width .6s ease"></div></div>
+        <p style="font-size:11.5px;font-weight:600;color:var(--muted);margin-top:10px" id="krNote"></p>
+      </div>
+    </div>
+    <div class="cpane" id="cp-khypo">
+      <div class="igrid" style="margin:0 0 20px">
+        <div class="ifield"><label>🏠 Výška hypotéky</label><div class="iw"><input type="number" id="khA" value="200000"><span class="unit">€</span></div></div>
+        <div class="ifield"><label>Úrok hypotéky</label><div class="iw"><input type="number" id="khR" value="3.8" step="0.1"><span class="unit">%</span></div></div>
+        <div class="ifield"><label>Splatnosť</label><div class="iw"><input type="number" id="khY" value="30"><span class="unit">rokov</span></div></div>
+        <div class="ifield"><label>📈 Investícia — jednorazovo</label><div class="iw"><input type="number" id="khIV0" value="0"><span class="unit">€</span></div></div>
+        <div class="ifield"><label>Investícia — mesačne</label><div class="iw"><input type="number" id="khIM" value="300"><span class="unit">€</span></div></div>
+        <div class="ifield"><label>Výnos investície</label><div class="iw"><input type="number" id="khIR" value="8" step="0.5"><span class="unit">% p.a.</span></div></div>
+      </div>
+      <div class="derived" style="margin:0 0 16px">
+        <div class="dv"><div class="l">Mesačná splátka</div><div class="v" id="khPMT">—</div></div>
+        <div class="dv" style="background:#7a4438"><div class="l">Preplatené na úrokoch</div><div class="v" id="khInt">—</div></div>
+        <div class="dv gr"><div class="l">Investícia na konci</div><div class="v" id="khInv">—</div></div>
+        <div class="dv" style="background:var(--gold)"><div class="l">Investícia dobehne hypotéku</div><div class="v" id="khCross">—</div></div>
+      </div>
+      <div class="chartbox" style="margin:0">
+        <div class="ct"><b>Zostatok hypotéky vs. investícia</b><span>kedy by si vedel hypotéku vyplatiť</span></div>
+        <svg id="khChart" viewBox="0 0 1000 300"></svg>
+        <div class="tt" id="khTT"></div>
+      </div>
+    </div>
+    <div class="cpane" id="cp-kuver">
+      <div class="igrid" style="margin:0 0 20px">
+        <div class="ifield"><label>Čistý mesačný príjem</label><div class="iw"><input type="number" id="kuInc" value="1500"><span class="unit">€</span></div></div>
+        <div class="ifield"><label>Príjem partnera</label><div class="iw"><input type="number" id="kuP" value="0"><span class="unit">€</span></div></div>
+        <div class="ifield"><label>Splátky existujúcich úverov</label><div class="iw"><input type="number" id="kuD" value="0"><span class="unit">€/mes.</span></div></div>
+        <div class="ifield"><label>Limity kreditiek / povolené prečerpania</label><div class="iw"><input type="number" id="kuCC" value="0"><span class="unit">€</span></div></div>
+        <div class="ifield"><label>Celkový zostatok dlhov</label><div class="iw"><input type="number" id="kuTD" value="0"><span class="unit">€</span></div></div>
+        <div class="ifield"><label>Úrok novej hypotéky</label><div class="iw"><input type="number" id="kuR" value="4" step="0.1"><span class="unit">%</span></div></div>
+        <div class="ifield"><label>Splatnosť</label><div class="iw"><input type="number" id="kuY" value="30"><span class="unit">rokov</span></div></div>
+        <div class="ifield"><label>Stress test (+2 p. b.)</label><div class="chips" style="margin-top:6px"><span class="chip" id="kuStressOn" onclick="KU.stress=true;syncKU()">Áno</span><span class="chip active" id="kuStressOff" onclick="KU.stress=false;syncKU()">Nie</span></div></div>
+      </div>
+      <div class="derived" style="margin:0 0 14px">
+        <div class="dv gr"><div class="l">Maximálna hypotéka</div><div class="v" id="kuMax">—</div></div>
+        <div class="dv"><div class="l">Max. nová splátka</div><div class="v" id="kuPay">—</div></div>
+        <div class="dv"><div class="l">Aktuálne DSTI</div><div class="v" id="kuDSTI">—</div></div>
+        <div class="dv"><div class="l">Aktuálne DTI</div><div class="v" id="kuDTI">—</div></div>
+      </div>
+      <p style="font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.7" id="kuNote"></p>
+    </div>
+    <div class="cpane" id="cp-kmzda">
+      <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:18px">
+        <div><label style="display:block;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Typ</label>
+          <div class="chips"><span class="chip active" id="kmTEmp" onclick="KM.type='emp';syncKM()">Zamestnanec</span><span class="chip" id="kmTSz" onclick="KM.type='szco';syncKM()">SZČO</span></div></div>
+        <div id="kmDirWrap"><label style="display:block;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Smer</label>
+          <div class="chips"><span class="chip active" id="kmDG" onclick="KM.dir='gross';syncKM()">Hrubá → čistá</span><span class="chip" id="kmDN" onclick="KM.dir='net';syncKM()">Čistá → hrubá</span></div></div>
+        <div><label style="display:block;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">NČZD</label>
+          <div class="chips"><span class="chip active" id="kmNY" onclick="KM.nczd=true;syncKM()">Uplatniť</span><span class="chip" id="kmNN" onclick="KM.nczd=false;syncKM()">Nie</span></div></div>
+        <div id="kmPWrap" style="display:none"><label style="display:block;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Paušálne výdavky 60 %</label>
+          <div class="chips"><span class="chip active" id="kmPY" onclick="KM.pausch=true;syncKM()">Áno</span><span class="chip" id="kmPN" onclick="KM.pausch=false;syncKM()">Nie (zadám základ)</span></div></div>
+      </div>
+      <div class="igrid" style="margin:0 0 20px">
+        <div class="ifield"><label id="kmWLbl">Hrubá mesačná mzda</label><div class="iw"><input type="number" id="kmW" value="1500"><span class="unit">€</span></div></div>
+        <div class="ifield" id="kmC15W"><label>Deti do 15 r. (bonus 100 €)</label><div class="iw"><input type="number" id="kmC15" value="0"><span class="unit">deti</span></div></div>
+        <div class="ifield" id="kmC18W"><label>Deti 15 – 18 r. (bonus 50 €)</label><div class="iw"><input type="number" id="kmC18" value="0"><span class="unit">deti</span></div></div>
+      </div>
+      <div class="derived" style="margin:0 0 16px">
+        <div class="dv gr"><div class="l" id="kmHeroL">Čistá mzda</div><div class="v" id="kmNet">—</div></div>
+        <div class="dv"><div class="l">Odvody</div><div class="v" id="kmOdv">—</div></div>
+        <div class="dv"><div class="l">Daň (po bonuse)</div><div class="v" id="kmTax">—</div></div>
+        <div class="dv" style="background:var(--gold)"><div class="l" id="kmSuperL">Cena práce</div><div class="v" id="kmSuper">—</div></div>
+      </div>
+      <div id="kmBd" style="background:#fff;border:1px solid var(--hair);border-radius:14px;padding:14px 20px"></div>
+      <p style="font-size:10.5px;font-weight:600;color:var(--muted);margin-top:12px">Konštanty prenesené z tvojej mzdovej kalkulačky (NČZD 5 753,79 €/rok, daň 19 / 25 %, odvody 9,4 % + 4 %, SZČO minimá 237,02 € + 107,25 €). Pri legislatívnej zmene ich uprav v bloku KM_C v kóde.</p>
+    </div>
+  </div>
+</div>
+<script>
+/* ===== DÁTA FONDOV (mesačné NAV, predspracované z denných CSV) ===== */
+const RAW = {"f9":{"start":"2010-05","vals":[92.79,90.23,93.41,89.75,98.26,96.95,77.39,81.1,80.2,82.38,80.24,78.89,80.14,78.37,77.9,73.21,74.17,78.64,79.87,85.03,87.09,89.22,92.17,92.14,92.45,93.8,98.74,98.53,98.39,95.62,95.92,94.43,97.63,103.01,108.5,107.52,113.78,110.55,113.96,110.52,111.3,116.32,119.56,120.35,118.99,121.85,122.36,122.31,127.5,129.87,131.73,138.45,143.1,146.42,152.17,156.91,162.46,172.41,177.56,172.33,176.72,170.66,176.42,163.05,158.57,175.49,182.97,176.56,165.0,168.0,169.32,167.73,176.45,176.12,182.84,182.95,181.97,183.46,197.57,202.74,199.01,211.63,210.51,208.12,204.12,202.82,200.36,198.78,204.01,212.01,213.15,216.27,219.03,216.77,206.64,214.21,225.54,227.62,233.68,242.8,244.57,233.99,236.15,214.0,230.63,240.4,247.39,257.25,244.44,254.15,267.23,262.92,270.53,269.17,283.45,287.81,290.95,264.5,239.62,265.96,271.24,274.05,275.22,294.28,289.26,281.99,303.94,307.39,310.56,321.12,343.51,352.3,348.16,368.0,376.59,390.51,382.94,405.04,415.02,432.63,407.0,399.22,423.48,410.92,394.52,371.19,413.1,407.73,385.46,404.46,396.38,370.73,385.49,389.13,390.24,390.89,406.91,423.88,433.51,435.42,426.27,413.18,436.81,454.04,472.53,493.42,511.5,500.58,506.28,541.5,539.04,534.98,544.2,558.66,605.88,600.78,623.82,601.12,547.02,517.7,553.32,561.64,595.82,589.2,605.76,634.5,631.4,629.22,626.26,624.02,600.12,656.58,698.9]},"f10":{"start":"1999-12","vals":[36.6,32.92,28.8,36.4,38.32,37.72,35.2,36.5,38.26,41.4,42.06,43.48,47.08,45.0,46.78,43.52,45.5,45.44,46.0,45.92,46.24,46.6,47.08,46.66,50.5,49.06,48.5,47.38,48.66,49.44,44.68,45.74,48.8,49.3,49.2,48.22,48.46,44.48,41.3,42.74,46.64,47.48,48.6,48.06,50.6,49.92,51.85,56.02,56.3,59.62,62.66,62.22,62.38,59.44,59.1,57.88,57.88,57.42,56.08,55.6,58.72,59.88,60.3,57.12,55.96,56.2,55.67,55.64,55.52,54.62,56.3,59.1,58.71,58.64,57.76,60.24,59.04,61.38,60.86,60.94,64.07,63.48,70.3,71.1,73.32,73.35,70.46,72.8,72.56,72.5,72.1,72.08,77.8,79.04,88.28,93.8,94.72,91.0,93.49,89.46,89.14,89.96,80.24,76.58,78.04,87.9,76.8,69.98,64.28,59.78,51.28,56.4,61.3,59.44,57.92,63.61,65.72,66.46,65.66,67.06,65.72,76.43,80.13,81.27,77.0,70.55,79.69,78.12,78.78,82.68,79.56,79.68,80.11,81.75,87.28,83.63,83.3,79.07,77.39,74.17,73.0,71.04,77.86,78.76,76.3,78.37,78.45,81.15,80.45,79.36,83.33,84.84,84.34,88.2,86.35,88.08,89.7,96.93,102.16,104.2,106.32,114.07,111.92,115.87,111.22,113.51,115.09,116.53,118.56,111.6,115.78,124.97,128.85,128.34,126.56,125.43,137.25,138.14,140.16,148.69,150.15,143.91,147.41,144.32,141.21,143.0,136.11,142.74,134.04,130.4,136.02,134.09,132.04,129.77,134.17,141.88,145.48,140.54,144.79,144.27,150.49,144.47,144.3,157.44,162.98,164.14,171.42,166.68,165.21,165.28,169.37,174.97,181.16,183.32,186.94,193.01,198.22,214.38,207.2,199.48,193.73,191.53,186.65,197.87,208.72,214.11,205.28,218.24,204.18,205.54,201.3,200.89,216.71,197.42,213.17,205.43,203.41,208.02,212.58,220.3,226.5,224.43,216.06,182.83,187.3,185.58,177.555,194.99,218.3783,212.705,201.9,228.6,231.17,227.87,240.51,257.005,275.72,289.44,277.54,278.29,285.97,274.84,287.01,277.69,299.785,312.66,317.49,356.51,322.83,317.1,272.46,300.6,282.37,268.665,295.09,315.8987,308.9,309.79,305.04,306.4,328.55,320.25,339.9667,350.79,359.565,350.3,341.27,360.0,356.66,384.73,409.35,420.52,397.9857,410.95,406.8,439.25,475.92,457.5374,450.62,483.02,452.6,468.5,509.32,531.9358,529.55,503.96,485.06,475.28,502.98,502.26,477.88,513.81,504.86,480.53,504.95,478.2,474.335,474.48]},"f11":{"start":"2009-06","vals":[83.51,89.59,92.13,94.03,91.47,93.54,99.61,98.54,101.75,108.94,110.86,108.62,105.05,106.75,105.3,107.14,109.13,113.97,119.56,118.72,121.93,117.47,117.12,118.35,115.47,114.35,106.05,103.95,110.3,111.47,115.49,120.24,123.38,125.49,124.81,122.06,124.95,130.37,130.57,131.41,129.54,130.86,129.96,134.14,139.49,145.33,146.01,148.63,144.54,148.93,146.8,150.15,155.34,157.88,159.3,156.74,160.71,161.28,161.93,167.79,170.18,171.3,177.79,180.2971,182.8863,187.4415,189.9303,200.4308,213.4579,219.4377,215.2605,220.7807,212.2032,217.8265,200.4929,193.7603,211.3025,219.9665,210.8956,198.4126,196.1382,199.7258,201.8706,208.8326,206.896,214.1998,215.2022,214.3735,215.4791,225.8321,232.556,232.4441,242.9568,243.9424,243.1387,240.4243,237.947,235.6862,234.037,240.6307,248.7857,248.3053,249.8581,253.5321,248.2148,240.6217,249.3382,258.39,259.2622,265.45,270.778,272.3235,258.7509,260.272,240.72,257.1002,267.257,274.0,283.6143,270.0736,280.6292,290.9206,285.7968,295.11,294.6867,307.833,309.3413,313.3,285.853,254.98,279.2458,285.8372,290.7499,290.0,306.8146,303.3291,295.3534,322.9547,328.6885,330.7618,341.0457,361.63,369.0279,367.8713,384.9678,392.3791,404.2455,396.3962,417.152,419.7427,434.9755,413.2699,404.6615,423.9815,412.6583,396.2379,373.4429,411.2295,403.5847,380.8415,397.14,398.85,375.1888,394.6288,397.0597,397.3385,398.5883,407.8758,423.6285,433.2966,430.8191,423.766,409.7563,432.9943,448.8371,466.3853,483.5575,501.0,490.9035,497.0021,521.6237,522.5437,521.0153,528.0172,534.4171,574.0116,570.449,592.1448,576.5717,530.8209,510.1717,543.0344,546.7685,573.0359,570.9293,585.0723,609.3746,607.691,608.19,611.115,618.4261,589.2282,637.163,671.9982]},"f12":{"start":"2009-09","vals":[24.8176,24.8098,25.9144,26.9619,25.3825,25.4966,27.53,27.8254,25.3967,25.1645,27.2885,26.7011,29.5895,30.4668,29.7574,31.8566,30.9093,30.5761,32.3546,33.2782,32.3137,31.8218,31.6173,28.8174,24.6403,27.9097,26.2258,25.8391,28.7304,30.4121,29.4164,29.1341,25.7479,26.7465,27.2931,27.1533,28.7217,28.5184,28.8912,30.2738,30.5963,30.1464,29.582,29.7728,28.8691,27.0536,27.2654,26.7748,28.4884,29.8971,29.4623,29.0689,27.1289,28.0007,28.8491,28.949,29.9356,30.7209,31.2938,31.9874,29.5868,29.9305,29.5966,28.2205,28.3776,29.243,28.8097,31.0072,29.7341,28.9551,26.8931,24.4995,23.762,25.4486,24.4475,23.8929,22.3354,22.2887,25.2297,25.3532,24.3948,25.3621,26.6346,27.2771,27.6184,27.6685,26.3785,26.4175,27.861,28.7023,29.4217,30.0502,30.919,31.2278,33.0693,33.7921,33.6446,34.806,34.8424,36.0842,39.0765,37.2419,36.4898,36.3413,35.029,33.5738,34.2989,33.3432,33.152,30.2542,31.487,30.6332,33.2993,33.3479,33.6106,34.294,31.7899,33.4296,33.3205,33.7166,32.2599,33.6003,33.7166,36.0067,34.3061,33.7166,27.4666,29.9771,33.7166,32.4267,35.04,36.415,35.715,36.18,39.705,42.76,44.06,44.38,43.86,44.52,45.24,45.64,42.835,43.56,42.01,42.4,40.57,41.55,41.01,39.51,38.435,36.385,36.39,34.2,34.025,33.985,30.26,29.3,33.45,33.145,36.0,33.42,34.5,34.17,33.15,34.93,37.01,34.64,33.65,32.27,34.88,36.27,34.86,36.02,37.12,37.27,37.54,39.08,39.435,39.71,42.13,40.32,39.47,39.03,40.09,39.88,40.31,40.53,42.33,45.22,45.82,46.79,50.02,52.02,51.19,52.46,56.73,59.79,52.78,60.61,65.81]},"f13":{"start":"2006-09","vals":[3.84,3.93,3.96,3.92,4.01,4.0,3.99,4.08,4.29,4.27,4.18,4.28,4.37,4.54,4.16,4.15,3.54,3.32,3.2,3.54,3.83,3.46,3.52,3.82,3.46,3.11,2.81,2.64,2.81,2.69,2.82,3.23,3.09,3.23,3.46,3.45,3.63,3.52,3.66,4.12,3.98,4.17,4.53,4.67,4.75,4.54,4.9,4.45,4.65,4.8,5.29,5.39,5.41,5.55,5.4,5.29,5.41,5.27,5.04,4.7,4.76,5.18,5.23,5.25,5.68,5.84,6.05,5.86,5.62,5.63,5.72,5.82,5.84,5.49,5.62,5.66,5.72,5.95,6.16,5.84,6.17,6.02,6.21,6.25,6.44,6.48,6.57,6.84,6.96,7.32,7.09,6.72,7.07,7.36,7.31,7.87,8.02,8.27,8.63,8.84,9.26,10.1,10.32,9.93,10.42,10.03,10.46,9.61,9.47,10.51,11.12,10.56,9.68,9.43,9.8,9.57,10.29,10.17,10.79,11.07,11.31,11.47,11.76,11.66,12.21,12.87,13.07,13.2,13.51,13.14,13.25,13.55,13.79,14.85,14.49,14.33,15.09,15.32,15.04,15.3,16.77,16.77,16.77,18.01,17.71,16.15,16.66,15.21,17.1,18.32,19.18,20.43,18.69,19.56,20.51,19.99,20.05,19.97,21.3,21.45,22.58,21.8,19.64,22.76,24.9,26.61,27.12,29.2,28.84,28.85,31.34,31.75,32.59,33.79,33.65,34.71,33.63,38.03,38.32,40.18,39.0,42.9,43.38,41.99,36.85,35.14,35.83,31.43,29.25,27.06,31.71,30.68,27.54,28.32,27.71,24.82,27.56,28.14,29.29,27.82,32.16,33.53,34.77,34.17,32.8,31.68,35.26,36.75,38.96,41.95,42.25,40.47,41.1,45.17,43.12,42.79,43.34,44.34,48.16,49.31,50.54,46.81,40.71,39.91,44.71,47.35,50.5,49.42,52.14,55.68,52.63,52.26,51.41,50.76,48.65,57.11,66.94]}};
+/* Ivan: premenuj fondy tu alebo priamo v appke (uloží sa do JSON analýzy) */
+const FUND_META = [
+  {key:"f9",  name:"S&P 500", col:"#16170f"},
+  {key:"f10", name:"Berkshire Hathaway", col:"#1E4A34"},
+  {key:"f11", name:"MSCI World", col:"#2B6B4A"},
+  {key:"f12", name:"Emerging Markets", col:"#9C8B5E"},
+  {key:"f13", name:"Franklin Technology Fund", col:"#5BC78A"}
+];
+const DEF_W = [30,20,20,10,20];
+
+const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('sk-SK',{maximumFractionDigits:0}).format(Math.round(n))+" €";
+const pct=n=>(n>=0?"+":"−")+Math.abs(n).toLocaleString('sk-SK',{maximumFractionDigits:1})+" %";
+const ym2i=s=>{const[y,m]=s.split("-").map(Number);return y*12+m-1;};
+const i2lbl=i=>{const y=Math.floor(i/12),m=i%12+1;return (m<10?"0":"")+m+"/"+y;};
+
+/* mesačné výnosy per fond */
+const FUNDS = FUND_META.map((f,fi)=>{
+  const r=RAW[f.key], start=ym2i(r.start);
+  const rets={};
+  for(let i=1;i<r.vals.length;i++) rets[start+i]=r.vals[i]/r.vals[i-1]-1;
+  return {...f, start, end:start+r.vals.length-1, rets, w:DEF_W[fi]};
+});
+const GLOBAL_END = Math.min(...FUNDS.map(f=>f.end));
+/* ===== Porovnávacie stratégie konkurencie (10k simulácie, mesačne) ===== */
+const COMP_RAW={"finax":{"start":"2005-01","vals":[10000.0,10250.23,10171.87,9914.77,10714.26,11104.55,11622.34,11518.27,12016.98,11638.79,12402.57,12682.06,13127.52,13419.7,13472.56,13449.27,12502.83,12614.34,12616.5,12863.81,13254.65,13746.49,13731.37,14104.94,14477.14,14085.47,14315.08,14664.92,15360.37,15289.65,14893.18,14853.71,15062.41,15506.05,14411.65,14347.48,12930.69,12721.49,12049.12,12920.11,13169.05,11833.36,11721.94,12219.55,11040.48,9751.42,9012.83,8565.78,8503.33,7811.03,8136.21,9267.82,9559.61,9509.53,10376.78,10652.1,10986.35,10680.8,10968.85,11794.03,11648.11,12128.79,13060.25,13389.47,13149.98,12720.89,12979.7,12797.89,13147.78,13438.47,14057.45,14693.74,14534.08,14764.7,14580.54,14535.26,14703.78,14347.82,14189.31,12942.28,12429.52,13417.38,13606.36,14067.24,14731.17,15194.04,15405.31,15386.95,14977.39,15404.38,15966.85,15961.65,16119.93,15925.03,16122.41,16283.96,16624.21,17170.46,17901.6,17867.19,18200.2,17534.05,18161.33,17808.93,18344.04,18976.45,19328.8,19441.96,19121.72,19680.67,19834.92,19812.96,20570.7,20883.49,20910.44,21822.35,21977.4,22365.44,22813.84,23097.9,24430.49,25902.68,26697.33,26333.81,26934.12,25874.55,26374.25,24122.1,23389.29,25469.69,26384.81,25101.69,23515.9,23470.62,24274.6,24461.22,25102.33,25044.04,26095.31,26294.29,26334.89,26289.05,27436.02,28314.75,28447.73,29724.84,29919.32,29910.22,29726.48,29375.32,29393.6,29262.31,30007.35,31039.83,31000.16,31164.35,31730.7,30930.38,30206.96,31029.68,32132.8,31994.04,32728.61,33227.81,33317.5,31329.95,31738.14,29184.0,31504.75,32608.7,33405.01,34628.96,32552.81,34029.58,34720.8,34073.26,35261.75,35414.91,36826.14,37523.18,37364.86,34610.72,29333.86,32743.77,33456.28,34404.51,34443.39,35930.48,35493.44,34921.3,38472.02,39658.35,40202.87,41459.05,43994.92,44672.46,44977.79,46432.59,46527.13,47917.88,46727.37,48822.84,48625.87,50825.0,48850.26,47493.58,48541.36,47369.14,46744.81,43862.72,47720.92,46840.07,43324.33,45336.82,46954.23,44028.94,46658.16,46437.0,46108.29,46194.61,46603.23,48419.23,49719.57,48770.29,47838.19,46056.54,48856.81,50978.19,51610.08,53827.96,55739.21,54569.48,56090.57,57532.45,58253.09,58061.7,58887.54,58776.08,62190.91,61478.79,63463.8,63057.62,58919.34,56662.51,59952.72,60581.4,62669.29,63014.91,64724.85,67041.69,67000.03,67077.22,68986.43,70934.85,66996.12,72690.03,76732.3],"fee":1.23,"nm":"Finax Dynamick\u00e1 100/0","col":"#4a82e0"},"partners":{"start":"2013-06","vals":[10000.0,10287.34,10038.34,10363.1,10613.94,10715.49,10791.43,10580.37,10819.16,10915.67,10872.02,11344.66,11609.7,11784.93,12374.21,12619.44,13041.37,13343.17,13525.46,14303.37,15145.06,15665.6,15142.92,15560.47,15033.92,15304.27,13880.34,13565.14,14786.06,15315.92,14626.55,13767.44,13812.97,14277.16,14326.76,14674.29,14808.96,15438.45,15501.93,15513.72,15540.43,16109.78,16530.38,16711.85,17458.87,17395.79,17267.6,17054.77,16916.68,16840.29,16784.32,17066.31,17803.15,17979.14,18147.97,18479.01,18152.21,17690.75,17902.58,18503.41,18446.14,19049.81,19369.85,19630.08,18563.96,19227.34,17709.18,18934.45,19545.18,20021.91,20728.69,19707.34,20591.82,21192.13,21041.5,21636.13,21724.41,22645.11,22820.25,23002.21,21507.65,18911.71,21146.85,21705.23,22190.2,22221.56,23788.48,23648.55,23280.65,25368.83,25895.08,26217.93,26208.6,28128.91,28325.39,28443.16,29839.58,29793.28,30853.92,30325.22,32316.87,32554.97,34021.72,32423.43,31569.67,32628.27,31711.68,31126.98,29528.71,32292.55,31811.88,29457.84,30691.14,31721.49,29324.85,31009.61,30688.02,30569.83,30280.98,30776.28,32358.3,33237.39,32605.64,31968.92,30666.67,32558.38,33749.3,34120.53,35358.03,36269.56,35029.92,35133.82,36578.19,37206.22,36918.13,37731.8,37834.93,40832.22,39950.41,40428.31,39861.69,36889.32,35188.74,37757.82,38084.38,38865.36,39074.42,40265.28,41348.49,40759.92,40866.16,42047.39,43218.37,40878.26,44589.19,47004.78],"fee":1.0,"nm":"Partners Dynamick\u00e1","col":"#c0271c"},"prosight":{"start":"2012-06","vals":[10000.0,10359.83,10398.89,10448.72,10230.98,10366.5,10417.14,10588.0,10926.65,11430.66,11437.56,11644.2,11239.56,11669.65,11488.4,11871.64,12274.09,12544.57,12630.25,12445.84,12805.69,12796.63,12748.49,13293.69,13555.04,13680.95,14320.47,14514.32,14777.66,15145.55,15311.5,16188.15,17225.53,17742.97,17476.35,17943.57,17213.52,17721.68,16172.43,15714.58,17301.53,17948.07,17115.48,16021.75,15968.27,16471.86,16480.93,17070.24,16949.28,17772.3,17852.2,17986.84,17928.6,18577.61,19111.02,19316.54,20251.06,20412.08,20408.52,20369.12,20009.94,20128.86,20134.87,20484.5,21298.43,21300.95,21339.32,21811.03,21420.44,20788.5,21358.51,22311.9,22286.34,22735.92,23339.21,23405.16,21971.93,22228.45,20432.25,22047.51,22804.96,23549.26,24494.23,23022.03,24082.59,24691.51,24340.0,25125.23,25345.92,26450.6,26889.69,27090.71,25230.77,21917.75,24742.48,25372.02,26297.55,26362.08,27847.8,27445.09,26879.54,29467.32,30348.52,30792.82,31521.78,33270.33,33794.21,33810.95,35406.77,35628.29,36891.9,35918.85,37607.45,37732.08,39233.35,37358.15,36129.24,37209.39,35755.2,34969.69,32982.92,36248.19,35497.24,32731.95,33872.71,34884.06,32442.94,34602.4,34501.14,34873.74,34917.55,35859.37,37266.16,38217.46,37586.47,36787.62,35506.98,37836.11,39513.8,40224.19,42003.93,43160.16,42016.5,43406.01,45057.48,45222.99,45042.91,45685.62,45652.94,48599.18,48236.58,49590.53,48715.22,44965.31,43362.2,46104.44,46740.01,48342.81,48482.96,49990.54,51975.96,51733.19,51369.39,52486.55,53655.19,50798.66,55766.09,59598.99],"fee":1.0,"nm":"Prosight Dynamick\u00e1","col":"#6b4fa1"}};
+const COMP=Object.entries(COMP_RAW).map(([k,c])=>{
+  const start=ym2i(c.start), rets={};
+  const mfee=Math.pow(1+c.fee/100,1/12)-1;   /* ročný poplatok -> mesačný drag */
+  for(let i=1;i<c.vals.length;i++) rets[start+i]=(1+(c.vals[i]/c.vals[i-1]-1))/(1+mfee)-1;
+  return {key:k, nm:c.nm, col:c.col, fee:c.fee, start, end:start+c.vals.length-1, rets};
+});
+let compSel={};
+let periodY=0;
+
+/* ===== BILANCIA ===== */
+function renderBilancia(){
+  const v=id=>+$(id).value||0;
+  const net=v("bKap")+v("bInv")+v("bNeh")+v("bIne")-v("bUver");
+  const diff=v("bPrij")-v("bVyd");
+  $("dNet").textContent=(net<0?"−":"")+fmt(Math.abs(net));
+  $("dDiff").textContent=(diff<0?"−":"+")+fmt(Math.abs(diff));
+  $("dSave").textContent=v("bPrij")?Math.round(diff/v("bPrij")*100)+" %":"—";
+  $("dRez").textContent=v("bVyd")?(v("bKap")/v("bVyd")).toLocaleString('sk-SK',{maximumFractionDigits:1})+" mes.":"—";
+  /* bonita — rovnaká logika ako 🏦 Bonita kalkulačka (úrok 4 %, 30 r., bez stress testu) */
+  const inc=v("bPrij"), oblig=v("bSplatky");
+  const available=Math.max(0,inc*0.60-oblig);
+  const rB=0.04/12, nB=360;
+  const maxDSTI=available*(1-Math.pow(1+rB,-nB))/rB;
+  const maxDTI=Math.max(0,inc*12*8-v("bUver"));
+  $("dBon").textContent=inc?fmt(Math.min(maxDSTI,maxDTI)):"—";
+  if(typeof renderRiskOut==="function")renderRiskOut();
+  if(typeof renderGoalMath==="function")renderGoalMath();
+  if(typeof renderStress==="function")renderStress();
+  if(typeof drawNW==="function")drawNW();
+}
+
+/* ===== CIELE + KROKY (dynamické riadky) ===== */
+let steps=[{nm:"",who:"",term:""}];
+
+/* ===== INVESTIČNÉ CIELE — Ivan: otázky uprav tu ===== */
+const GOALS=[
+ {id:"majetok", ic:"📈", nm:"Budovanie majetku", q:["Investičný horizont (roky)","Cieľová investičná suma (€)","Mesačne viem odkladať (€)"]},
+ {id:"byvanie", ic:"🏠", nm:"Vlastné bývanie", q:["Kedy chcete bývanie (rok)","Dom alebo byt?","Koľko € budete potrebovať"]},
+ {id:"hypo", ic:"🏦", nm:"Predčasné splatenie hypotéky", q:["Zostatok hypotéky (€)","Koľko rokov zostáva","Úrok hypotéky (%)"]},
+ {id:"deti", ic:"👶", nm:"Investovanie pre deti", q:["Koľko máte detí","Koľko majú rokov","Predstava sumy na konci (€)"]},
+ {id:"rezerva", ic:"🛡️", nm:"Finančná rezerva", q:["Akú rezervu chcete (€)","Za koľko rokov ju chcete"]},
+ {id:"renta", ic:"🏖️", nm:"Finančná sloboda (Renta)", q:["O koľko rokov?","Akú rentu chcete poberať (€/mes.)"]},
+ {id:"invbyt", ic:"🔑", nm:"Investičná nehnuteľnosť", q:["Kedy ju chcete (rok)","Koľko budete na ňu potrebovať (€)"]}
+];
+let goalState={};   /* {id:{on:true, ans:["",...]}} */
+function renderGoals(){
+  $("gChips").innerHTML=GOALS.map(g=>`<div class="gchip ${goalState[g.id]?.on?'on':''}" onclick="toggleGoal('${g.id}')"><i>${g.ic}</i>${g.nm}</div>`).join("");
+  $("gBlocks").innerHTML=GOALS.filter(g=>goalState[g.id]?.on).map(g=>`
+    <div class="gblock">
+      <div class="gh"><i>${g.ic}</i>${g.nm}</div>
+      <div class="gq">${g.q.map((q,qi)=>`
+        <div class="ifield"><label>${q}</label><div class="iw">
+          <input value="${goalState[g.id].ans[qi]??""}" oninput="goalAns('${g.id}',${qi},this.value)"></div></div>`).join("")}
+      </div>
+    </div>`).join("");
+  renderGoalMath();
+}
+function toggleGoal(id){
+  if(goalState[id]?.on) goalState[id].on=false;
+  else goalState[id]={on:true, ans:goalState[id]?.ans||[]};
+  renderGoals();
+}
+function goalAns(id,qi,val){goalState[id].ans[qi]=val;renderGoalMath();}
+
+/* ===== AKTUÁLNE PORTFÓLIO — poskytovatelia a typické poplatky ===== */
+const PROVS=[
+ {id:"amundi", nm:"Amundi P3 OVB", col:"#1b3a5c", fee:"Vstupný 2 – 4 % · Ročný 1,8 %"},
+ {id:"finax", nm:"Finax", col:"#4a82e0", fee:"Ročný 1,2 % — cez poradcu môže byť aj vstupný"},
+ {id:"partners", nm:"Partners Investment", col:"#c0271c", fee:"Vstupný 2 – 4 % · Ročný 1 % · 10 % zo zhodnotenia"},
+ {id:"eic", nm:"Finportal EIC", col:"#14150f", fee:"Vstupný 2 – 4 % · Ročný 1 %"},
+ {id:"banka", nm:"Investovanie v banke", col:"#5a9a4a", fee:"Vstupný 2 – 4 % · Ročný 1,2 – 2,5 % podľa fondu"},
+ {id:"portu", nm:"Portu", col:"#3d2a7a", fee:"Ročný 1 % — cez poradcu môže byť aj vstupný"},
+ {id:"fio", nm:"FIO", col:"#9C8B5E", fee:"Individuálne"},
+ {id:"ine", nm:"Iné", col:"#6E6A5E", fee:""}
+];
+const PROVQ=["Aktuálny stav účtu (€)","Ako dlho už investuje","% zhodnotenie","Jednorazový vklad (€)","Investuje pravidelne (€/mes.)","Ako to má klient (poplatky)"];
+let provState={};
+function renderProvs(){
+  $("pChips").innerHTML=PROVS.map(pr=>`<div class="pchip ${provState[pr.id]?.on?'on':''}" onclick="toggleProv('${pr.id}')"><span class="pdot" style="background:${pr.col}"></span>${pr.nm}</div>`).join("");
+  $("pBlocks").innerHTML=PROVS.filter(pr=>provState[pr.id]?.on).map(pr=>`
+    <div class="pblock" style="border-top-color:${pr.col}">
+      <div class="gh"><b>${pr.nm}</b>${pr.fee?`<span class="feenote">Typické poplatky: ${pr.fee}</span>`:""}</div>
+      <div class="gq">${PROVQ.map((q,qi)=>`
+        <div class="ifield"><label>${q}</label><div class="iw">
+          <input value="${provState[pr.id].ans[qi]??""}" onchange="provState['${pr.id}'].ans[${qi}]=this.value"></div></div>`).join("")}
+      </div>
+    </div>`).join("");
+}
+/* ============================================================
+   04 FINANČNÉ PRODUKTY — Ivan: produkty a otázky uprav tu
+============================================================ */
+const PRODS=[
+ {id:"p2", ic:"🏛️", nm:"II. pilier", q:["Vstúpil do II. piliera?","V akom fonde má úspory (indexový/dlhopisový)?","Aktuálna nasporená suma (€)"]},
+ {id:"p3", ic:"🌱", nm:"III. pilier", q:["Má III. pilier (DDS)?","Prispieva zamestnávateľ? Koľko mesačne?","Vlastný príspevok (€/mes.)","Aktuálna nasporená suma (€)"]},
+ {id:"hypo", ic:"🏠", nm:"Hypotéka", q:["Výška a zostatok hypotéky (€)","Úrok a dokedy fixácia","Mesačná splátka (€)","Hodnota nehnuteľnosti (€)"]},
+ {id:"uver", ic:"🏦", nm:"Spotrebný úver / leasing", q:["Typ a účel úveru","Zostatok (€)","Mesačná splátka (€)","Úrok (%)"]},
+ {id:"zp", ic:"🛡️", nm:"Životné poistenie", q:["Typ (rizikové/investičné/kapitálové)?","Poistná suma — smrť / úraz / choroby (€)","Mesačné poistné (€)","Poisťovňa a koniec zmluvy"]},
+ {id:"nzp", ic:"🏡", nm:"Neživotné — majetok", q:["Poistená nehnuteľnosť a domácnosť?","Poistná suma (€)","Ročné poistné (€)"]},
+ {id:"pzp", ic:"🚗", nm:"PZP", q:["Poisťovňa","Ročné poistné (€)","Krytie / limity"]},
+ {id:"hav", ic:"💥", nm:"Havarijné poistenie", q:["Má havarijku?","Spoluúčasť","Ročné poistné (€)"]},
+ {id:"ine", ic:"📦", nm:"Iný finančný produkt", q:["Aký produkt","Detaily / suma","Mesačná / ročná platba (€)"]}
+];
+let prodState={};
+function renderProds(){
+  $("prodChips").innerHTML=PRODS.map(pr=>`<div class="pchip ${prodState[pr.id]?.on?'on':''}" onclick="toggleProd('${pr.id}')"><i style="font-style:normal">${pr.ic}</i>${pr.nm}</div>`).join("");
+  $("prodBlocks").innerHTML=PRODS.filter(pr=>prodState[pr.id]?.on).map(pr=>`
+    <div class="pblock" style="border-top-color:var(--green)">
+      <div class="gh"><b><span style="margin-right:6px">${pr.ic}</span>${pr.nm}</b></div>
+      <div class="gq">${pr.q.map((q,qi)=>`
+        <div class="ifield"><label>${q}</label><div class="iw">
+          <input value="${prodState[pr.id].ans[qi]??""}" oninput="prodState['${pr.id}'].ans[${qi}]=this.value"></div></div>`).join("")}
+      </div>
+    </div>`).join("");
+}
+function toggleProd(id){
+  if(prodState[id]?.on) prodState[id].on=false;
+  else prodState[id]={on:true, ans:prodState[id]?.ans||[]};
+  renderProds();
+}
+
+function toggleProv(id){
+  if(provState[id]?.on) provState[id].on=false;
+  else provState[id]={on:true, ans:provState[id]?.ans||[]};
+  renderProvs();
+}
+function renderSteps(){
+  $("stepList").innerHTML=steps.map((s,i)=>`<div class="rl-row" style="grid-template-columns:1fr 150px 110px 30px">
+    <input placeholder="Krok — napr. navýšiť vklad na 500 €" value="${s.nm}" onchange="steps[${i}].nm=this.value">
+    <input placeholder="Kto" value="${s.who}" onchange="steps[${i}].who=this.value">
+    <input placeholder="Termín" value="${s.term}" onchange="steps[${i}].term=this.value">
+    <button class="del no-print" onclick="steps.splice(${i},1);renderSteps()">✕</button></div>`).join("");
+}
+function addStep(){steps.push({nm:"",who:"",term:""});renderSteps();}
+
+/* ===== SKLADAČKA ===== */
+function renderFundRows(){
+  $("fundRows").innerHTML=FUNDS.map((f,i)=>`<div class="frow">
+    <div class="fname"><span class="sw" style="background:${f.col}"></span>
+      <input value="${f.name}" onchange="FUNDS[${i}].name=this.value;compute()">
+      <span class="since">od ${i2lbl(f.start)}</span></div>
+    <input type="range" class="no-print" min="0" max="100" step="5" value="${f.w}" oninput="FUNDS[${i}].w=+this.value;compute()">
+    <span class="wv" id="wv${i}">${f.w} %</span></div>`).join("");
+}
+function sim(){
+  const act=FUNDS.filter(f=>f.w>0);
+  if(!act.length) return null;
+  const tw=act.reduce((s,f)=>s+f.w,0);
+  let start=Math.max(...act.map(f=>f.start))+1;
+  const comps=COMP.filter(c=>compSel[c.key]);
+  for(const c of comps) start=Math.max(start, c.start+1);
+  if(periodY==="ytd") start=Math.max(start, Math.floor(GLOBAL_END/12)*12);
+  else if(periodY>0) start=Math.max(start, GLOBAL_END-periodY*12+1);
+  const months=[], rets=[];
+  for(let m=start;m<=GLOBAL_END;m++){
+    let r=0; for(const f of act) r+=(f.w/tw)*(f.rets[m]??0);
+    months.push(m); rets.push(r);
+  }
+  const V0=+$("pV0").value||0, M=+$("pM").value||0;
+  let v=V0, dep=V0; const series=[v];
+  const idx=[1]; let cum=1, peak=1, maxDD=0; const dd=[0];
+  for(const r of rets){
+    v=(v+M)*(1+r); dep+=M; series.push(v);
+    cum*=(1+r); idx.push(cum);
+    if(cum>peak)peak=cum;
+    const d=cum/peak-1; dd.push(d); if(d<maxDD)maxDD=d;
+  }
+  const n=rets.length;
+  const cagr=Math.pow(cum,12/n)-1;
+  const mean=rets.reduce((a,b)=>a+b,0)/n;
+  const vol=Math.sqrt(rets.reduce((a,b)=>a+(b-mean)**2,0)/(n-1))*Math.sqrt(12);
+  /* porovnávacie stratégie — rovnaké vklady, ich výnosy po poplatku */
+  const compOut=comps.map(c=>{
+    let cv=V0, ccum=1, cpeak=1, cmaxDD=0;
+    const cs=[cv], cdd=[0];
+    for(const m2 of months){const r2=c.rets[m2]??0; cv=(cv+M)*(1+r2); ccum*=(1+r2); cs.push(cv);
+      if(ccum>cpeak)cpeak=ccum; const dv=ccum/cpeak-1; cdd.push(dv); if(dv<cmaxDD)cmaxDD=dv;}
+    return {key:c.key,nm:c.nm,col:c.col,fee:c.fee,series:cs,dd:cdd,end:cv,cagr:Math.pow(ccum,12/n)-1,maxDD:cmaxDD};
+  });
+  return {months:[start-1,...months], series, dd, cagr, vol, sharpe:vol?cagr/vol:0, maxDD, dep, end:v, n, comps:compOut};
+}
+let S=null;
+function compute(){
+  FUNDS.forEach((f,i)=>{const el=$("wv"+i);if(el)el.textContent=f.w+" %";});
+  const tw=FUNDS.reduce((s,f)=>s+f.w,0);
+  $("wSum").innerHTML=`<span class="${tw===100?'ok':'bad'}">${tw} %${tw!==100?" — váhy prepočítam pomerovo":""}</span>`;
+  S=sim();
+  if(!S){$("metrics").innerHTML="";return;}
+  const totalRet=S.dep>0?(S.end/S.dep-1):0;
+  const strategyTotal=Math.pow(1+S.cagr,S.n/12)-1;
+  $("metrics").innerHTML=`
+    <div class="mc hl"><div class="l">Výsledná hodnota portfólia</div><div class="v">${fmt(S.end)}</div></div>
+    <div class="mc"><div class="l">Vklady spolu</div><div class="v">${fmt(S.dep)}</div></div>
+    <div class="mc"><div class="l">Výnos</div><div class="v" style="color:var(--green)">+ ${fmt(S.end-S.dep)}</div></div>
+    <div class="mc"><div class="l">Celková výkonnosť</div><div class="v" style="color:var(--green)">+ ${(strategyTotal*100).toLocaleString('sk-SK',{maximumFractionDigits:0})} %</div></div>
+    <div class="mc"><div class="l">Výnos p.a. (CAGR)</div><div class="v">${(S.cagr*100).toLocaleString('sk-SK',{maximumFractionDigits:2})} %</div></div>
+    <div class="mc"><div class="l">Volatilita p.a.</div><div class="v">${(S.vol*100).toLocaleString('sk-SK',{maximumFractionDigits:1})} %</div></div>
+    <div class="mc"><div class="l">Najväčší pokles</div><div class="v neg">${(S.maxDD*100).toLocaleString('sk-SK',{maximumFractionDigits:1})} %</div></div>
+    <div class="mc"><div class="l">Zhodnotenie vkladov</div><div class="v">${totalRet>=0?"+ ":""}${(totalRet*100).toLocaleString('sk-SK',{maximumFractionDigits:0})} %</div></div>`;
+  $("chartRange").textContent=i2lbl(S.months[0])+" – "+i2lbl(S.months[S.months.length-1])+" · "+Math.round(S.n/12)+" rokov · mesačný rebalansing";
+  renderCompUI();
+  $("printParams").textContent="Parametre: jednorazovo "+fmt(+$("pV0").value||0)+" + "+fmt(+$("pM").value||0)+"/mes. · váhy: "+FUNDS.filter(f=>f.w>0).map(f=>f.name+" "+f.w+" %").join(", ")+(S.comps.length?" · porovnané s: "+S.comps.map(c=>c.nm+" (poplatok "+c.fee.toLocaleString('sk-SK')+" % p.a.)").join(", "):"");
+  drawB(); drawDD();
+  if(typeof renderStress==="function")renderStress();
+  /* defaulty scenárov z CAGR skladby — len kým ich poradca ručne nezmení */
+  if(!SCENT.touched){
+    const exp=Math.min(10,Math.round(S.cagr*100*2)/2);
+    $("rE").value=exp;
+    $("rP").value=Math.max(2,exp-4);
+    $("rO").value=exp+3;
+  }
+  renderScen();
+}
+
+/* ===== GRAFY ===== */
+function drawB(){
+  const W=1000,H=360,P={l:78,r:20,t:16,b:36};
+  const s=S.series,n=s.length;
+  const maxV=Math.max(...s,...S.comps.flatMap(c=>c.series))*1.06;
+  const x=i=>P.l+(W-P.l-P.r)*i/(n-1), y=v=>H-P.b-(H-P.t-P.b)*v/maxV;
+  let line="";for(let i=0;i<n;i++)line+=(i?"L":"M")+x(i).toFixed(1)+","+y(s[i]).toFixed(1);
+  const area=line+`L${x(n-1)},${H-P.b}L${x(0)},${H-P.b}Z`;
+  let gl="";for(let i=0;i<=3;i++){const v=maxV*i/3,yy=y(v);
+    gl+=`<line class="ch-grid" x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}"/><text class="ch-txt" x="${P.l-8}" y="${yy+4}" text-anchor="end">${v>=1e6?(v/1e6).toFixed(1).replace('.',',')+"M":Math.round(v/1000)+"k"} €</text>`;}
+  let xt="";const step=Math.max(1,Math.round(n/8/12)*12);
+  for(let i=0;i<n;i+=step)xt+=`<text class="ch-txt" x="${x(i)}" y="${H-10}" text-anchor="middle">${i2lbl(S.months[i]).slice(3)}</text>`;
+  let compLines="",legend="";
+  S.comps.forEach((c,ci)=>{
+    let cl="";c.series.forEach((cv,i)=>cl+=(i?"L":"M")+x(i).toFixed(1)+","+y(cv).toFixed(1));
+    compLines+=`<path d="${cl}" fill="none" stroke="${c.col}" stroke-width="2" stroke-dasharray="7 5" opacity=".9"/>`;
+    legend+=`<circle cx="${P.l+10+ci*230}" cy="${P.t+2}" r="5" fill="${c.col}"/><text class="ch-txt" x="${P.l+20+ci*230}" y="${P.t+6}" fill="${c.col}" font-weight="800">${c.nm}</text>`;
+  });
+  if(S.comps.length) legend+=`<circle cx="${P.l+10+S.comps.length*230}" cy="${P.t+2}" r="5" fill="#2B6B4A"/><text class="ch-txt" x="${P.l+20+S.comps.length*230}" y="${P.t+6}" fill="#2B6B4A" font-weight="800">Tvoja skladba</text>`;
+  $("bChart").innerHTML=`<defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B6B4A" stop-opacity=".2"/><stop offset="1" stop-color="#2B6B4A" stop-opacity="0"/></linearGradient></defs>`+
+    gl+xt+`<path d="${area}" fill="url(#bg1)"/>`+compLines+`<path d="${line}" fill="none" stroke="#2B6B4A" stroke-width="2.8" stroke-linejoin="round"/>`+legend+
+    `<line id="bCur" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="rgba(17,18,16,.3)" style="display:none"/><circle id="bDot" r="5" fill="#2B6B4A" stroke="#fff" stroke-width="2" style="display:none"/>`;
+  GEO={x,y,n,P,W};
+}
+let GEO=null;
+const bc=$("bChart"),btt=$("bTT");
+function bMove(cx,cy){
+  if(!GEO||!S)return;
+  const r=bc.getBoundingClientRect();
+  const sx=(cx-r.left)/r.width*GEO.W;
+  const i=Math.max(0,Math.min(GEO.n-1,Math.round((sx-GEO.P.l)/(GEO.W-GEO.P.l-GEO.P.r)*(GEO.n-1))));
+  const X=GEO.x(i);
+  $("bCur").setAttribute("x1",X);$("bCur").setAttribute("x2",X);$("bCur").style.display="block";
+  $("bDot").setAttribute("cx",X);$("bDot").setAttribute("cy",GEO.y(S.series[i]));$("bDot").style.display="block";
+  const dep=(+$("pV0").value||0)+(+$("pM").value||0)*Math.max(0,i-0);
+  const compRows=S.comps.map(c=>`<div style="color:${c.col};filter:brightness(1.6)">${c.nm.split(" ")[0]} ${fmt(c.series[i])}</div>`).join("");
+  btt.innerHTML=`<div class="d">${i2lbl(S.months[i])}</div><div class="g">${fmt(S.series[i])}</div>${compRows}<div style="opacity:.7">vklady ${fmt((+$("pV0").value||0)+(+$("pM").value||0)*i)}</div>`;
+  btt.style.display="block";
+  const wrap=bc.parentElement.getBoundingClientRect();
+  let lx=cx-wrap.left+14; if(lx>wrap.width-160)lx=cx-wrap.left-170;
+  btt.style.left=lx+"px"; btt.style.top=Math.max(4,cy-wrap.top-64)+"px";
+}
+bc.addEventListener("mousemove",e=>bMove(e.clientX,e.clientY));
+bc.addEventListener("touchmove",e=>{e.preventDefault();bMove(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+bc.addEventListener("mouseleave",()=>{btt.style.display="none";$("bCur").style.display="none";$("bDot").style.display="none";});
+
+function drawDD(){
+  const W=1000,H=170,P={l:78,r:20,t:10,b:26};
+  const d=S.dd,n=d.length,minD=Math.min(...d,...S.comps.flatMap(c=>c.dd),-0.05);
+  const x=i=>P.l+(W-P.l-P.r)*i/(n-1), y=v=>P.t+(H-P.t-P.b)*(v/minD);
+  let line="";for(let i=0;i<n;i++)line+=(i?"L":"M")+x(i).toFixed(1)+","+y(d[i]).toFixed(1);
+  const area=line+`L${x(n-1)},${P.t}L${x(0)},${P.t}Z`;
+  let gl="";[0,.5,1].forEach(f=>{const v=minD*f,yy=y(v);
+    gl+=`<line class="ch-grid" x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}"/><text class="ch-txt" x="${P.l-8}" y="${yy+4}" text-anchor="end">${Math.round(v*100)} %</text>`;});
+  let compDD="";
+  S.comps.forEach(c=>{let cl="";c.dd.forEach((dv,i)=>cl+=(i?"L":"M")+x(i).toFixed(1)+","+y(dv).toFixed(1));
+    compDD+=`<path d="${cl}" fill="none" stroke="${c.col}" stroke-width="1.6" stroke-dasharray="6 4" opacity=".85"/>`;});
+  $("ddChart").innerHTML=gl+`<path d="${area}" fill="rgba(201,87,63,.18)"/>`+compDD+`<path d="${line}" fill="none" stroke="#C9573F" stroke-width="2.2"/>`+
+    `<line id="ddCur" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="rgba(17,18,16,.3)" style="display:none"/><circle id="ddDot" r="4.5" fill="#C9573F" stroke="#fff" stroke-width="2" style="display:none"/>`;
+  DDG={x,y,n,P,W:1000};
+}
+let DDG=null;
+const ddc=$("ddChart"),ddtt=$("ddTT");
+function ddMove(cx,cy){
+  if(!DDG||!S)return;
+  const r=ddc.getBoundingClientRect();
+  const sx=(cx-r.left)/r.width*DDG.W;
+  const i=Math.max(0,Math.min(DDG.n-1,Math.round((sx-DDG.P.l)/(DDG.W-DDG.P.l-DDG.P.r)*(DDG.n-1))));
+  const X=DDG.x(i);
+  $("ddCur").setAttribute("x1",X);$("ddCur").setAttribute("x2",X);$("ddCur").style.display="block";
+  $("ddDot").setAttribute("cx",X);$("ddDot").setAttribute("cy",DDG.y(S.dd[i]));$("ddDot").style.display="block";
+  const compRows=S.comps.map(c=>`<div style="color:${c.col};filter:brightness(1.6)">${c.nm.split(" ")[0]} ${(c.dd[i]*100).toLocaleString('sk-SK',{maximumFractionDigits:1})} %</div>`).join("");
+  ddtt.innerHTML=`<div class="d">${i2lbl(S.months[i])}</div><div style="color:#ff9d8a">tvoja skladba: <b>${(S.dd[i]*100).toLocaleString('sk-SK',{maximumFractionDigits:1})} %</b></div>${compRows}`;
+  ddtt.style.display="block";
+  const wrap=ddc.parentElement.getBoundingClientRect();
+  let lx=cx-wrap.left+14; if(lx>wrap.width-200)lx=cx-wrap.left-210;
+  ddtt.style.left=lx+"px"; ddtt.style.top=Math.max(4,cy-wrap.top-56)+"px";
+}
+ddc.addEventListener("mousemove",e=>ddMove(e.clientX,e.clientY));
+ddc.addEventListener("touchmove",e=>{e.preventDefault();ddMove(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+ddc.addEventListener("mouseleave",()=>{ddtt.style.display="none";$("ddCur").style.display="none";$("ddDot").style.display="none";});
+
+/* ===== SCENÁRE ===== */
+function fvL(v0,m,y,r){const rr=r/100/12,n=y*12;if(rr===0)return v0+m*n;return v0*Math.pow(1+rr,n)+m*((Math.pow(1+rr,n)-1)/rr);}
+const SCENT={touched:false};
+let SCG=null;
+function renderScen(){
+  const v0=+$("sV0").value||0, m=+$("sM").value||0, yrs=Math.max(1,+$("sY").value||1);
+  const rP=+$("rP").value, rE=+$("rE").value, rO=+$("rO").value;
+  $("eP").textContent=fmt(fvL(v0,m,yrs,rP));
+  $("eE").textContent=fmt(fvL(v0,m,yrs,rE));
+  $("eO").textContent=fmt(fvL(v0,m,yrs,rO));
+  const cagrNote=(typeof S!=="undefined"&&S)?" · historický CAGR skladby "+(S.cagr*100).toLocaleString('sk-SK',{maximumFractionDigits:1})+" %":"";
+  $("scRange").textContent=yrs+" rokov · "+fmt(v0)+" + "+fmt(m)+"/mes."+cagrNote;
+  const W=1000,H=330,P={l:84,r:24,t:18,b:36};
+  const maxV=fvL(v0,m,yrs,rO)*1.06||1;
+  const X=i=>P.l+(W-P.l-P.r)*i/yrs, Y=v=>H-P.b-(H-P.t-P.b)*v/maxV;
+  const path=r=>{let d="";for(let i=0;i<=yrs;i++)d+=(i?"L":"M")+X(i).toFixed(1)+","+Y(fvL(v0,m,i,r)).toFixed(1);return d;};
+  let band="M";
+  for(let i=0;i<=yrs;i++)band+=(i?"L":"")+X(i).toFixed(1)+","+Y(fvL(v0,m,i,rO)).toFixed(1);
+  for(let i=yrs;i>=0;i--)band+="L"+X(i).toFixed(1)+","+Y(fvL(v0,m,i,rP)).toFixed(1);
+  band+="Z";
+  let gl="";for(let i=0;i<=3;i++){const v=maxV*i/3,yy=Y(v);
+    gl+=`<line class="ch-grid" x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}"/><text class="ch-txt" x="${P.l-8}" y="${yy+4}" text-anchor="end">${v>=1e6?(v/1e6).toFixed(1).replace('.',',')+"M":Math.round(v/1000)+"k"} €</text>`;}
+  let xt="";const st=yrs<=12?2:5;
+  for(let i=0;i<=yrs;i+=st)xt+=`<text class="ch-txt" x="${X(i)}" y="${H-12}" text-anchor="middle">${i===0?"dnes":"+"+i+" r."}</text>`;
+  SCG={X,Y,yrs,v0,m,rP,rE,rO,P,W};
+  $("scChart").innerHTML=gl+xt+
+    `<path d="${band}" fill="rgba(43,107,74,.1)"/>`+
+    `<path d="${path(rP)}" fill="none" stroke="#8a8378" stroke-width="2" stroke-dasharray="6 5"/>`+
+    `<path d="${path(rE)}" fill="none" stroke="#2B6B4A" stroke-width="3"/>`+
+    `<path d="${path(rO)}" fill="none" stroke="#14150f" stroke-width="2" stroke-dasharray="6 5"/>`+
+    `<line id="scCur" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="rgba(17,18,16,.3)" style="display:none"/><circle id="scDot" r="5" fill="#2B6B4A" stroke="#fff" stroke-width="2" style="display:none"/>`;
+}
+const scc2=$("scChart"),sctt=$("scTT");
+function scMove(cx,cy){
+  if(!SCG)return;
+  const r=scc2.getBoundingClientRect();
+  const sx=(cx-r.left)/r.width*SCG.W;
+  const i=Math.max(0,Math.min(SCG.yrs,Math.round((sx-SCG.P.l)/(SCG.W-SCG.P.l-SCG.P.r)*SCG.yrs)));
+  const Xp=SCG.X(i);
+  const vP=fvL(SCG.v0,SCG.m,i,SCG.rP), vE=fvL(SCG.v0,SCG.m,i,SCG.rE), vO=fvL(SCG.v0,SCG.m,i,SCG.rO);
+  $("scCur").setAttribute("x1",Xp);$("scCur").setAttribute("x2",Xp);$("scCur").style.display="block";
+  $("scDot").setAttribute("cx",Xp);$("scDot").setAttribute("cy",SCG.Y(vE));$("scDot").style.display="block";
+  sctt.innerHTML=`<div class="d">${i===0?"dnes":"+"+i+" r."}</div><div style="color:#cfc8b8">pesimistický ${fmt(vP)}</div><div class="g">očakávaný ${fmt(vE)}</div><div>optimistický ${fmt(vO)}</div>`;
+  sctt.style.display="block";
+  const wrap=scc2.parentElement.getBoundingClientRect();
+  let lx=cx-wrap.left+14; if(lx>wrap.width-220)lx=cx-wrap.left-230;
+  sctt.style.left=lx+"px"; sctt.style.top=Math.max(4,cy-wrap.top-84)+"px";
+}
+scc2.addEventListener("mousemove",e=>scMove(e.clientX,e.clientY));
+scc2.addEventListener("touchmove",e=>{e.preventDefault();scMove(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+scc2.addEventListener("mouseleave",()=>{sctt.style.display="none";$("scCur").style.display="none";$("scDot").style.display="none";});
+
+/* ===== ASISTENT ===== */
+function toggleAsist(){
+  document.body.classList.toggle("asist-on");
+  $("asistBtn").classList.toggle("on", document.body.classList.contains("asist-on"));
+}
+
+/* ============================================================
+   POROVNANIE S KONKURENCIOU — UI
+============================================================ */
+function renderCompUI(){
+  const ch=$("compChips"); if(!ch)return;
+  ch.innerHTML=COMP.map(c=>`<span class="chip ${compSel[c.key]?'active':''}" onclick="toggleComp('${c.key}')" style="${compSel[c.key]?'background:'+c.col+';border-color:'+c.col:''}">${c.nm} · ${c.fee.toLocaleString('sk-SK')} %</span>`).join("");
+  const st=$("compStrip");
+  if(!S||!S.comps.length){st.innerHTML="";return;}
+  st.innerHTML='<div class="cmp-strip">'+S.comps.map(c=>{
+    const d=S.end-c.end;
+    return `<div class="cmp-c" style="border-left-color:${c.col}">
+      <div class="n" style="color:${c.col}">${c.nm} <span style="color:var(--muted)">· poplatok ${c.fee.toLocaleString('sk-SK')} % p.a.</span></div>
+      <div class="vv">${fmt(c.end)} <span style="font-size:11px;color:var(--muted)">(CAGR ${(c.cagr*100).toLocaleString('sk-SK',{maximumFractionDigits:2})} % · pokles ${(c.maxDD*100).toLocaleString('sk-SK',{maximumFractionDigits:1})} %)</span></div>
+      <div class="dlt" style="color:${d>=0?'var(--green)':'var(--red)'}">${d>=0?'tvoja skladba +':'tvoja skladba −'} ${fmt(Math.abs(d))}</div>
+    </div>`;}).join("")+'</div>';
+}
+function toggleComp(k){compSel[k]=!compSel[k];compute();}
+
+/* ============================================================
+   CIEĽOVÁ MATEMATIKA — koľko ciele stoja mesačne
+============================================================ */
+function gNum(x){ if(x==null)return 0; const v=parseFloat(String(x).replace(/[^\d.,-]/g,"").replace(/\s/g,"").replace(",",".")); return isFinite(v)?v:0; }
+function gYears(x){ const v=gNum(x); if(!v)return 0; const yr=new Date().getFullYear(); return v>1900? Math.max(1,Math.round(v-yr)) : Math.max(1,Math.round(v)); }
+function reqMonthly(target,yrs,ratePct){
+  const n=yrs*12, r=ratePct/100/12;
+  if(n<=0||target<=0)return 0;
+  return r===0? target/n : target*(r/(Math.pow(1+r,n)-1));
+}
+function rateFor(yrs){ return yrs<3 ? 2 : (yrs<=7 ? 5 : 10); }  /* horizont → konzervatívnosť produktu */
+function renderGoalMath(){
+  const el=$("goalMath"); if(!el)return;
+  const rows=[];
+  const A=id=>goalState[id]?.ans||[];
+  if(goalState.majetok?.on){const t=gNum(A("majetok")[1]),y=gYears(A("majetok")[0]);
+    if(t&&y)rows.push({nm:"📈 Budovanie majetku",m:reqMonthly(t,y,rateFor(y)),note:fmt(t)+" o "+y+" r.",rate:rateFor(y)});}
+  if(goalState.byvanie?.on){const t=gNum(A("byvanie")[2]),y=gYears(A("byvanie")[0]);
+    if(t&&y)rows.push({nm:"🏠 Vlastné bývanie",m:reqMonthly(t,y,rateFor(y)),note:fmt(t)+" o "+y+" r.",rate:rateFor(y)});}
+  if(goalState.hypo?.on){const t=gNum(A("hypo")[0]),y=gYears(A("hypo")[1]);
+    if(t&&y)rows.push({nm:"🏦 Splatenie hypotéky",m:reqMonthly(t,y,rateFor(y)),note:fmt(t)+" o "+y+" r.",rate:rateFor(y)});}
+  if(goalState.deti?.on){const t=gNum(A("deti")[2]),vek=gNum(A("deti")[1]);
+    const y=Math.max(1,18-Math.min(17,vek));
+    if(t)rows.push({nm:"👶 Pre deti",m:reqMonthly(t,y,rateFor(y)),note:fmt(t)+" do 18 r. (~"+y+" r.)",rate:rateFor(y)});}
+  if(goalState.rezerva?.on){const t=gNum(A("rezerva")[0]),y=gYears(A("rezerva")[1])||1;
+    if(t)rows.push({nm:"🛡️ Rezerva",m:t/(y*12),note:fmt(t)+" za "+y+" r. · bez výnosu",r0:true});}
+  if(goalState.renta?.on){const y=gYears(A("renta")[0]),want=gNum(A("renta")[1]);
+    if(want&&y){const need=want*12/0.04;rows.push({nm:"🏖️ Renta",m:reqMonthly(need,y,rateFor(y)),note:fmt(need)+" (4 % pravidlo) o "+y+" r.",rate:rateFor(y)});}}
+  if(goalState.invbyt?.on){const t=gNum(A("invbyt")[1]),y=gYears(A("invbyt")[0]);
+    if(t&&y)rows.push({nm:"🔑 Investičná nehnuteľnosť",m:reqMonthly(t,y,rateFor(y)),note:fmt(t)+" o "+y+" r.",rate:rateFor(y)});}
+  if(!rows.length){el.innerHTML="";return;}
+  const total=rows.reduce((a,b)=>a+b.m,0);
+  const v=id=>+$(id).value||0;
+  const preb=v("bPrij")-v("bVyd");
+  const ok=preb>=total;
+  const verdict=v("bPrij")?(ok?"Prebytok ciele pokrýva — môžeme alokovať.":"Ciele stoja viac, ako je prebytok — na konzultácii prioritizujeme alebo posunieme horizonty."):"Vyplň bilanciu, nech porovnám s prebytkom.";
+  el.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px">Výnos podľa horizontu: do 3 r. 2 % · 3 – 7 r. 5 % · nad 7 r. 10 % p.a.</div>`+
+    rows.map(r=>`<div class="gmath" style="border-top:none;padding:7px 0;display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--hair)">
+      <span>${r.nm} <span style="color:var(--muted);font-weight:600">· ${r.note}${r.r0?" · bez výnosu":" · "+r.rate.toLocaleString('sk-SK')+" % p.a."}</span></span>
+      <b style="white-space:nowrap">${fmt(r.m)}/mes.</b></div>`).join("")+
+    `<div class="gm-sum" style="margin-top:16px">
+      <div class="gs-i"><div class="l">Ciele spolu</div><div class="v">${fmt(total)}/mes.</div></div>
+      <div class="gs-i"><div class="l">Mesačný prebytok</div><div class="v" style="color:${ok?'#5BC78A':'#ff9d8a'}">${v("bPrij")?fmt(preb)+"/mes.":"—"}</div></div>
+      <div class="verdict">${verdict}</div>
+    </div>`;
+}
+
+/* ===== LISTENERY ZÁKLAD ===== */
+["bKap","bInv","bNeh","bIne","bUver","bPrij","bVyd","bSplatky"].forEach(id=>$(id).addEventListener("input",renderBilancia));
+["pV0","pM"].forEach(id=>$(id).addEventListener("input",compute));
+
+/* ============================================================
+   03 RIZIKOVÝ PROFIL
+============================================================ */
+const RISKQ=[
+ {ic:"📉", q:"Trh klesne o 20 % rok po tom, čo si zainvestoval. Čo spravíš?", o:["Predám, nech nestratím viac","Nič — počkám, kým sa zotaví","Dokúpim, je to zľava"]},
+ {ic:"🎓", q:"Aké máš skúsenosti s investovaním?", o:["Žiadne / sporiaci účet","Podielové fondy, sporenie","ETF a akcie už roky"]},
+ {ic:"😬", q:"Aký dočasný pokles hodnoty zvládneš bez paniky?", o:["Do 10 %","Do 25 %","Aj 40 % a viac"]},
+ {ic:"🎯", q:"Čo je pre teba priorita?", o:["Ochrana toho, čo mám","Rovnováha rastu a pokoja","Maximálny dlhodobý rast"]},
+ {ic:"⏳", q:"Kedy budeš tieto peniaze reálne potrebovať?", o:["Do 5 rokov","O 5 – 15 rokov","Najskôr o 15+ rokov"]}
+];
+let riskState={a:[null,null,null,null,null]};
+function renderRisk(){
+  $("riskQs").innerHTML=RISKQ.map((r,i)=>`
+    <div class="risk-row">
+      <div class="rq"><i>${r.ic}</i>${r.q}</div>
+      <div class="chips">${r.o.map((o,j)=>`<span class="chip ${riskState.a[i]===j?'active':''}" onclick="setRisk(${i},${j})">${o}</span>`).join("")}</div>
+    </div>`).join("");
+  renderRiskOut();
+}
+function setRisk(i,j){riskState.a[i]=j;renderRisk();}
+function renderRiskOut(){
+  const v=id=>+$(id).value||0;
+  const rezM=v("bVyd")>0?v("bKap")/v("bVyd"):0;
+  const sav=v("bPrij")>0?(v("bPrij")-v("bVyd"))/v("bPrij"):0;
+  const capPts=(rezM<3?1:rezM<=6?2:3)+(sav<0.10?1:sav<=0.25?2:3);
+  const capIdx=capPts<=3?1:capPts<=5?2:3;
+  const capLbl=["","Nízka","Stredná","Vysoká"][capIdx];
+  $("rCap2").textContent=v("bPrij")?capLbl:"— (vyplň bilanciu)";
+  if(riskState.a.some(x=>x===null)){
+    $("rTol").textContent="— ("+riskState.a.filter(x=>x!==null).length+"/5)";
+    $("rEq").textContent="—"; $("rNote2").textContent=""; $("riskPrint").textContent="";
+    return;
+  }
+  const tolPts=riskState.a.reduce((s2,x)=>s2+x+1,0);
+  const tolIdx=tolPts<=8?1:tolPts<=12?2:3;
+  const tolLbl=["","Konzervatívny","Vyvážený","Dynamický"][tolIdx];
+  $("rTol").textContent=tolLbl;
+  const fin=Math.min(tolIdx, v("bPrij")?capIdx:tolIdx);
+  $("rEq").textContent=["","30 – 50 %","60 – 80 %","90 – 100 %"][fin];
+  const limited=(v("bPrij") && capIdx<tolIdx);
+  $("rNote2").textContent=limited
+    ? "Tolerancia klienta je "+tolLbl.toLowerCase()+", ale kapacita ("+capLbl.toLowerCase()+" — rezerva "+rezM.toLocaleString('sk-SK',{maximumFractionDigits:1})+" mes., miera úspor "+Math.round(sav*100)+" %) ju zatiaľ nedovoľuje naplno. Najprv rezerva a prebytok, potom agresívnejšie portfólio."
+    : "Tolerancia aj kapacita sú v súlade — portfólio môže zodpovedať profilu "+tolLbl.toLowerCase()+".";
+  $("riskPrint").textContent="Odpovede: "+riskState.a.map((x,i)=>RISKQ[i].o[x]).join(" · ");
+}
+
+/* ============================================================
+   06 STRESS TEST
+============================================================ */
+function renderStress(){
+  const v=id=>+$(id).value||0;
+  const inc=v("bPrij"), vyd=v("bVyd"), kap=v("bKap"), inv=v("bInv"), uver=v("bUver"), spl=v("bSplatky");
+  const el=$("stressCards"); if(!el)return;
+  if(!inc&&!vyd&&!kap&&!inv){el.innerHTML='<div class="gblock" style="color:var(--muted);font-weight:600;font-size:13px">Vyplň bilanciu — stress test sa vyráta sám.</div>';return;}
+  const rezM=vyd>0?kap/vyd:0;
+  const c1=rezM>=6?"ok2":rezM>=3?"warn2":"bad2";
+  let rateHtml;
+  if(uver>0&&spl>0&&spl>uver*(0.04/12)){
+    const r1=0.04/12, n=Math.log(spl/(spl-uver*r1))/Math.log(1+r1);
+    const r2=0.06/12;
+    const spl2=uver*(r2*Math.pow(1+r2,n))/(Math.pow(1+r2,n)-1);
+    const d=spl2-spl, preb=inc-vyd;
+    const c2=d<preb*0.3?"ok2":d<preb?"warn2":"bad2";
+    rateHtml=`<div class="stress-v ${c2}">+ ${fmt(d)}/mes.</div><p style="font-size:12.5px;font-weight:600;color:var(--muted)">Splátka by stúpla z ${fmt(spl)} na ~${fmt(spl2)} (úrok 4 % → 6 %). ${d<preb?"Prebytok "+fmt(preb)+" to ustojí.":"Prebytok "+fmt(preb)+" to NEPOKRYJE — riziko."}</p>`;
+  }else{
+    rateHtml=`<div class="stress-v ok2">Bez dopadu</div><p style="font-size:12.5px;font-weight:600;color:var(--muted)">Klient nemá úvery, ktoré by zdraželi pri refixácii.</p>`;
+  }
+  const strata=inv*0.30;
+  const ddNote=(typeof S!=="undefined"&&S)?" Tvoja navrhnutá skladba mala historicky najhlbší pokles "+(S.maxDD*100).toLocaleString('sk-SK',{maximumFractionDigits:1})+" % — a vždy sa zotavila.":"";
+  el.innerHTML=`
+    <div class="gblock"><div class="gh"><i>🛑</i>Výpadok príjmu</div>
+      <div class="stress-v ${c1}">${rezM.toLocaleString('sk-SK',{maximumFractionDigits:1})} mesiacov</div>
+      <p style="font-size:12.5px;font-weight:600;color:var(--muted)">Tak dlho vydrží domácnosť z rezervy ${fmt(kap)} pri výdavkoch ${fmt(vyd)}/mes. Cieľ: aspoň 6 mesiacov.</p></div>
+    <div class="gblock"><div class="gh"><i>📈</i>Úrok pri refixácii +2 p. b.</div>${rateHtml}</div>
+    <div class="gblock"><div class="gh"><i>📉</i>Prepad trhov −30 %</div>
+      <div class="stress-v ${inv>0?"warn2":"ok2"}">− ${fmt(strata)}</div>
+      <p style="font-size:12.5px;font-weight:600;color:var(--muted)">Dočasný papierový pokles investícií ${fmt(inv)}. Nie je to strata, kým sa nepredáva.${ddNote}</p></div>`;
+}
+
+/* ============================================================
+   07 VÝVOJ MAJETKU
+============================================================ */
+let nwHist=[];
+function renderNW(){
+  $("nwList").innerHTML=`<div class="rl-row" style="border:none;padding-bottom:2px;grid-template-columns:150px 1fr 30px">
+    <label style="font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">Revízia (rok)</label>
+    <label style="font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">Čistý majetok (€)</label><span></span></div>`+
+  nwHist.map((h,i)=>`<div class="rl-row" style="grid-template-columns:150px 1fr 30px">
+    <input placeholder="2024" value="${h.yr}" onchange="nwHist[${i}].yr=this.value;drawNW()">
+    <input type="number" placeholder="12000" value="${h.v}" onchange="nwHist[${i}].v=this.value;drawNW()">
+    <button class="del no-print" onclick="nwHist.splice(${i},1);renderNW()">✕</button></div>`).join("");
+  drawNW();
+}
+function addNW(){nwHist.push({yr:"",v:""});renderNW();}
+function drawNW(){
+  const v=id=>+$(id).value||0;
+  const net=v("bKap")+v("bInv")+v("bNeh")+v("bIne")-v("bUver");
+  const pts=nwHist.filter(h=>h.yr&&h.v!=="").map(h=>({yr:+h.yr,v:+h.v})).sort((a,b)=>a.yr-b.yr);
+  const nowYr=new Date().getFullYear();
+  if(!pts.length||pts[pts.length-1].yr<nowYr) pts.push({yr:nowYr,v:net,now:true});
+  const el=$("nwChart"); if(!el)return;
+  if(pts.length<2){el.innerHTML='<text x="500" y="130" text-anchor="middle" class="ch-txt">Pridaj aspoň jednu staršiu revíziu — graf sa vykreslí sám.</text>';return;}
+  const W=1000,H=260,P={l:84,r:30,t:24,b:34};
+  const minV=Math.min(0,...pts.map(p2=>p2.v)), maxV=Math.max(...pts.map(p2=>p2.v))*1.08||1;
+  const X=yr=>P.l+(W-P.l-P.r)*(yr-pts[0].yr)/Math.max(1,pts[pts.length-1].yr-pts[0].yr);
+  const Y=val=>H-P.b-(H-P.t-P.b)*(val-minV)/(maxV-minV);
+  let line="";pts.forEach((p2,i)=>line+=(i?"L":"M")+X(p2.yr).toFixed(1)+","+Y(p2.v).toFixed(1));
+  let gl="";for(let i=0;i<=2;i++){const val=minV+(maxV-minV)*i/2,yy=Y(val);
+    gl+=`<line class="ch-grid" x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}"/><text class="ch-txt" x="${P.l-8}" y="${yy+4}" text-anchor="end">${Math.round(val/1000)}k €</text>`;}
+  let dots="",xt="";
+  pts.forEach(p2=>{
+    dots+=`<circle cx="${X(p2.yr)}" cy="${Y(p2.v)}" r="6" fill="${p2.now?'#D9A441':'#2B6B4A'}" stroke="#fff" stroke-width="2.5"><title>${p2.yr}: ${fmt(p2.v)}</title></circle>`;
+    xt+=`<text class="ch-txt" x="${X(p2.yr)}" y="${H-10}" text-anchor="middle" ${p2.now?'font-weight="900"':''}>${p2.yr}${p2.now?" (dnes)":""}</text>`;
+  });
+  const first=pts[0].v,last=pts[pts.length-1].v;
+  const delta=first!==0?((last-first)/Math.abs(first)*100):0;
+  el.innerHTML=`<defs><linearGradient id="nwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B6B4A" stop-opacity=".18"/><stop offset="1" stop-color="#2B6B4A" stop-opacity="0"/></linearGradient></defs>`+gl+xt+
+    `<path d="${line}L${X(pts[pts.length-1].yr)},${H-P.b}L${X(pts[0].yr)},${H-P.b}Z" fill="url(#nwg)"/>`+
+    `<path d="${line}" fill="none" stroke="#2B6B4A" stroke-width="3" stroke-linejoin="round"/>`+dots+
+    `<text x="${W-P.r}" y="${P.t}" text-anchor="end" style="font-family:var(--ds);font-size:17px;fill:#2B6B4A">${delta>=0?"+":""}${delta.toLocaleString('sk-SK',{maximumFractionDigits:0})} % od prvej revízie</text>`;
+}
+
+/* ============================================================
+   💰 INVESTIČNÁ — interaktívny graf s kurzorom
+============================================================ */
+let KIG=null;
+function renderKI(){
+  const v0=+$("kiV0").value||0, m=+$("kiM").value||0, y=Math.max(1,+$("kiY").value||1);
+  const r=(+$("kiR").value||0)/100/12, infl=(+$("kiInf").value||0)/100, n=y*12;
+  const fvLump=v0*Math.pow(1+r,n);
+  const fvM = r===0 ? m*n : m*((Math.pow(1+r,n)-1)/r);
+  const out=fvLump+fvM, dep=v0+m*n;
+  $("kiOut").textContent=fmt(out);
+  $("kiDep").textContent=fmt(dep);
+  $("kiGain").textContent="+ "+fmt(Math.max(0,out-dep));
+  $("kiReal").textContent=fmt(out/Math.pow(1+infl,y));
+  const pts=[v0], deps=[v0];
+  let cur=v0;
+  for(let i=1;i<=n;i++){cur=cur*(1+r)+m;if(i%12===0){pts.push(cur);deps.push(v0+m*i);}}
+  const W=1000,H=280,P={l:80,r:24,t:18,b:36};
+  const maxV=Math.max(...pts)*1.06||1;
+  const X=i=>P.l+(W-P.l-P.r)*i/(pts.length-1), Y=v=>H-P.b-(H-P.t-P.b)*v/maxV;
+  let line="",dline="";
+  pts.forEach((pv,i)=>line+=(i?"L":"M")+X(i).toFixed(1)+","+Y(pv).toFixed(1));
+  deps.forEach((dv,i)=>dline+=(i?"L":"M")+X(i).toFixed(1)+","+Y(dv).toFixed(1));
+  let gl="";for(let i=0;i<=3;i++){const v=maxV*i/3,yy=Y(v);gl+=`<line class="ch-grid" x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}"/><text class="ch-txt" x="${P.l-8}" y="${yy+4}" text-anchor="end">${v>=1e6?(v/1e6).toFixed(1).replace('.',',')+"M":Math.round(v/1000)+"k"} €</text>`;}
+  let xt="";const st=y<=12?Math.max(1,Math.round(y/6)):5;
+  for(let i=0;i<pts.length;i+=st)xt+=`<text class="ch-txt" x="${X(i)}" y="${H-12}" text-anchor="middle">${i===0?"dnes":"+"+i+" r."}</text>`;
+  KIG={X,Y,pts,deps,P,W};
+  $("kiChart").innerHTML=`<defs><linearGradient id="kig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B6B4A" stop-opacity=".22"/><stop offset="1" stop-color="#2B6B4A" stop-opacity="0"/></linearGradient></defs>`+gl+xt+
+    `<path d="${line}L${X(pts.length-1)},${H-P.b}L${X(0)},${H-P.b}Z" fill="url(#kig)"/>`+
+    `<path d="${dline}" fill="none" stroke="rgba(17,18,16,.35)" stroke-width="2" stroke-dasharray="5 5"/>`+
+    `<path d="${line}" fill="none" stroke="#2B6B4A" stroke-width="3" stroke-linejoin="round"/>`+
+    `<circle cx="${X(pts.length-1)}" cy="${Y(out)}" r="6" fill="#2B6B4A" stroke="#fff" stroke-width="2.5"/>`+
+    `<text class="ch-txt" x="${W-P.r}" y="${Y(deps[deps.length-1])+16}" text-anchor="end">vklady</text>`+
+    `<line id="kiCur" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="rgba(17,18,16,.3)" style="display:none"/><circle id="kiDot" r="5" fill="#2B6B4A" stroke="#fff" stroke-width="2" style="display:none"/>`;
+}
+const kic=$("kiChart"),kitt=$("kiTT");
+function kiMove(cx,cy){
+  if(!KIG)return;
+  const r=kic.getBoundingClientRect();
+  const sx=(cx-r.left)/r.width*KIG.W;
+  const i=Math.max(0,Math.min(KIG.pts.length-1,Math.round((sx-KIG.P.l)/(KIG.W-KIG.P.l-KIG.P.r)*(KIG.pts.length-1))));
+  const Xp=KIG.X(i);
+  $("kiCur").setAttribute("x1",Xp);$("kiCur").setAttribute("x2",Xp);$("kiCur").style.display="block";
+  $("kiDot").setAttribute("cx",Xp);$("kiDot").setAttribute("cy",KIG.Y(KIG.pts[i]));$("kiDot").style.display="block";
+  kitt.innerHTML=`<div class="d">${i===0?"dnes":"+"+i+" r."}</div><div class="g">${fmt(KIG.pts[i])}</div><div style="opacity:.75">vklady ${fmt(KIG.deps[i])}</div><div style="opacity:.75">výnos + ${fmt(Math.max(0,KIG.pts[i]-KIG.deps[i]))}</div>`;
+  kitt.style.display="block";
+  const wrap=kic.parentElement.getBoundingClientRect();
+  let lx=cx-wrap.left+14; if(lx>wrap.width-180)lx=cx-wrap.left-190;
+  kitt.style.left=lx+"px"; kitt.style.top=Math.max(4,cy-wrap.top-78)+"px";
+}
+kic.addEventListener("mousemove",e=>kiMove(e.clientX,e.clientY));
+kic.addEventListener("touchmove",e=>{e.preventDefault();kiMove(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+kic.addEventListener("mouseleave",()=>{kitt.style.display="none";$("kiCur").style.display="none";$("kiDot").style.display="none";});
+["kiV0","kiM","kiY","kiR","kiInf"].forEach(id=>$(id).addEventListener("input",renderKI));
+
+/* ============================================================
+   🏠 HYPO SMART — výplne, crossover, dvojitý kurzor
+============================================================ */
+function calcPMT(p,r,n){ if(p<=0||n<=0)return 0; if(r===0)return p/n; return p*(r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1); }
+let KHG=null;
+function renderKH(){
+  const A=+$("khA").value||0, rate=+$("khR").value||0, yrs=Math.max(1,+$("khY").value||1);
+  const iv0=+$("khIV0").value||0, im=+$("khIM").value||0, ir=(+$("khIR").value||0)/100/12;
+  const n=yrs*12, mr=rate/100/12, pmt=calcPMT(A,mr,n);
+  let curM=A, curI=iv0, totalInt=0, cross=null;
+  const dm=[A], di=[iv0];
+  for(let m2=1;m2<=n;m2++){
+    if(curM>0){const i2=curM*mr;let pr=pmt-i2;if(pr>curM)pr=curM;totalInt+=i2;curM-=pr;}
+    curI=curI*(1+ir)+im;
+    if(cross===null&&curI>=curM&&curM>0)cross=m2;
+    if(m2%12===0){dm.push(curM);di.push(curI);}
+  }
+  $("khPMT").textContent=fmt(pmt)+"/mes.";
+  $("khInt").textContent=fmt(totalInt);
+  $("khInv").textContent=fmt(curI);
+  $("khCross").textContent=cross?("v "+Math.ceil(cross/12)+". roku"):(curI>=curM?"hneď":"nedobehne");
+  const W=1000,H=300,P={l:80,r:24,t:18,b:36};
+  const maxV=Math.max(...dm,...di)*1.06||1;
+  const X=i=>P.l+(W-P.l-P.r)*i/(dm.length-1), Y=v=>H-P.b-(H-P.t-P.b)*v/maxV;
+  const path=arr=>{let d="";arr.forEach((v,i)=>d+=(i?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1));return d;};
+  let gl="";for(let i=0;i<=3;i++){const v=maxV*i/3,yy=Y(v);gl+=`<line class="ch-grid" x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}"/><text class="ch-txt" x="${P.l-8}" y="${yy+4}" text-anchor="end">${Math.round(v/1000)}k €</text>`;}
+  let xt="";const st=yrs<=12?Math.max(1,Math.round(yrs/6)):5;
+  for(let i=0;i<dm.length;i+=st)xt+=`<text class="ch-txt" x="${X(i)}" y="${H-12}" text-anchor="middle">${i===0?"dnes":"+"+i+" r."}</text>`;
+  const cy=cross?Math.ceil(cross/12):null;
+  KHG={X,Y,dm,di,P,W};
+  $("khChart").innerHTML=`<defs><linearGradient id="khg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B6B4A" stop-opacity=".2"/><stop offset="1" stop-color="#2B6B4A" stop-opacity="0"/></linearGradient></defs>`+gl+xt+
+    `<path d="${path(di)}L${X(di.length-1)},${H-P.b}L${X(0)},${H-P.b}Z" fill="url(#khg)"/>`+
+    (cy!==null?`<line x1="${X(cy)}" x2="${X(cy)}" y1="${P.t}" y2="${H-P.b}" stroke="#9C8B5E" stroke-width="2" stroke-dasharray="6 5"/><text class="ch-txt" x="${X(cy)}" y="${P.t+2}" text-anchor="middle" fill="#9C8B5E" font-weight="900">✓ vyplatiteľná</text>`:"")+
+    `<path d="${path(dm)}" fill="none" stroke="#C9573F" stroke-width="3"/>`+
+    `<path d="${path(di)}" fill="none" stroke="#2B6B4A" stroke-width="3"/>`+
+    `<circle cx="${X(di.length-1)}" cy="${Y(di[di.length-1])}" r="6" fill="#2B6B4A" stroke="#fff" stroke-width="2.5"/>`+
+    `<circle cx="${X(dm.length-1)}" cy="${Y(dm[dm.length-1])}" r="5" fill="#C9573F" stroke="#fff" stroke-width="2.5"/>`+
+    `<line id="khCur" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="rgba(17,18,16,.3)" style="display:none"/>`+
+    `<circle id="khDotI" r="5" fill="#2B6B4A" stroke="#fff" stroke-width="2" style="display:none"/><circle id="khDotM" r="5" fill="#C9573F" stroke="#fff" stroke-width="2" style="display:none"/>`;
+}
+const khc=$("khChart"),khtt=$("khTT");
+function khMove(cx,cy2){
+  if(!KHG)return;
+  const r=khc.getBoundingClientRect();
+  const sx=(cx-r.left)/r.width*KHG.W;
+  const i=Math.max(0,Math.min(KHG.dm.length-1,Math.round((sx-KHG.P.l)/(KHG.W-KHG.P.l-KHG.P.r)*(KHG.dm.length-1))));
+  const Xp=KHG.X(i);
+  $("khCur").setAttribute("x1",Xp);$("khCur").setAttribute("x2",Xp);$("khCur").style.display="block";
+  $("khDotI").setAttribute("cx",Xp);$("khDotI").setAttribute("cy",KHG.Y(KHG.di[i]));$("khDotI").style.display="block";
+  $("khDotM").setAttribute("cx",Xp);$("khDotM").setAttribute("cy",KHG.Y(KHG.dm[i]));$("khDotM").style.display="block";
+  const ok=KHG.di[i]>=KHG.dm[i];
+  khtt.innerHTML=`<div class="d">${i===0?"dnes":"+"+i+" r."}</div><div class="g">investícia ${fmt(KHG.di[i])}</div><div style="color:#ff9d8a">hypotéka ${fmt(KHG.dm[i])}</div><div style="opacity:.8">${ok?"✓ vieš ju vyplatiť":"rozdiel "+fmt(KHG.dm[i]-KHG.di[i])}</div>`;
+  khtt.style.display="block";
+  const wrap=khc.parentElement.getBoundingClientRect();
+  let lx=cx-wrap.left+14; if(lx>wrap.width-200)lx=cx-wrap.left-210;
+  khtt.style.left=lx+"px"; khtt.style.top=Math.max(4,cy2-wrap.top-80)+"px";
+}
+khc.addEventListener("mousemove",e=>khMove(e.clientX,e.clientY));
+khc.addEventListener("touchmove",e=>{e.preventDefault();khMove(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+khc.addEventListener("mouseleave",()=>{khtt.style.display="none";$("khCur").style.display="none";$("khDotI").style.display="none";$("khDotM").style.display="none";});
+["khA","khR","khY","khIV0","khIM","khIR"].forEach(id=>$(id).addEventListener("input",renderKH));
+
+/* ============================================================
+   🏖️ RENTOVÁ (model z Rentova__Kalkulac_ka.html)
+============================================================ */
+function renderKR(){
+  const age=+$("krAge").value||0, ret=+$("krRet").value||0;
+  const rent=+$("krRent").value||0, dur=Math.max(1,+$("krDur").value||1);
+  const ir=(+$("krR").value||0)/100, infl=(+$("krInf").value||0)/100;
+  const cap=+$("krCap").value||0, m=+$("krM").value||0;
+  const Y=Math.max(0,ret-age), Nb=Y*12, Nd=dur*12;
+  const futureRent=rent*Math.pow(1+infl,Y);
+  const realRate=(1+ir)/(1+infl)-1, mrr=realRate/12;
+  const need = Math.abs(mrr)<1e-12 ? futureRent*Nd : futureRent*((1-Math.pow(1+mrr,-Nd))/mrr);
+  const mr=ir/12;
+  const proj = cap*Math.pow(1+mr,Nb) + (Math.abs(mr)<1e-12 ? m*Nb : m*((Math.pow(1+mr,Nb)-1)/mr));
+  const gap=need-proj;
+  let gapM=0;
+  if(gap>0&&Nb>0) gapM = Math.abs(mr)<1e-12 ? gap/Nb : gap*(mr/(Math.pow(1+mr,Nb)-1));
+  const pctv=need>0?Math.min(100,Math.round(proj/need*100)):100;
+  $("krNeed").textContent=fmt(need);
+  $("krProj").textContent=fmt(proj);
+  if(gap>0){$("krGapL").textContent="Chýba mesačne navyše";$("krGapM").textContent="+ "+fmt(gapM)+"/mes.";$("krGapCard").style.background="#7a4438";}
+  else{$("krGapL").textContent="Rezerva nad plán";$("krGapM").textContent=fmt(-gap);$("krGapCard").style.background="var(--green-l)";}
+  $("krPctT").textContent=pctv+" %";
+  $("krBar").style.width=pctv+"%";
+  $("krNote").textContent="Renta "+fmt(rent)+" v dnešných cenách = "+fmt(futureRent)+" pri odchode o "+Y+" r. (inflácia "+(+$("krInf").value)+" %). Kapitál je rátaný tak, aby renta rástla s infláciou počas "+dur+" rokov poberania.";
+}
+["krAge","krRet","krRent","krDur","krR","krInf","krCap","krM"].forEach(id=>$(id).addEventListener("input",renderKR));
+
+/* ============================================================
+   🏦 BONITA DTI/DSTI (z Podla_Prijmu.html)
+============================================================ */
+const KU={stress:false,touched:false};
+function syncKU(){
+  $("kuStressOn").classList.toggle("active",KU.stress);
+  $("kuStressOff").classList.toggle("active",!KU.stress);
+  renderKU();
+}
+function renderKU(){
+  const inc=(+$("kuInc").value||0)+(+$("kuP").value||0);
+  const ccPay=(+$("kuCC").value||0)*0.03;
+  const oblig=(+$("kuD").value||0)+ccPay;
+  const maxPay=inc*0.60;
+  const available=Math.max(0,maxPay-oblig);
+  const curDSTI=inc>0?oblig/inc:0;
+  const maxDebtDTI=Math.max(0,inc*12*8-(+$("kuTD").value||0));
+  const curDTI=inc>0?(+$("kuTD").value||0)/(inc*12):0;
+  let eff=+$("kuR").value||0; if(KU.stress)eff+=2.0;
+  const r=eff/100/12, n=Math.max(1,+$("kuY").value||1)*12;
+  const maxDSTI = r>0 ? available*(1-Math.pow(1+r,-n))/r : available*n;
+  const maxLoan=Math.min(maxDSTI,maxDebtDTI);
+  $("kuMax").textContent=fmt(maxLoan);
+  $("kuPay").textContent=fmt(available)+"/mes.";
+  $("kuDSTI").textContent=(curDSTI*100).toLocaleString('sk-SK',{maximumFractionDigits:1})+" % / 60 %";
+  $("kuDTI").textContent=curDTI.toLocaleString('sk-SK',{maximumFractionDigits:1})+"× / 8×";
+  $("kuNote").textContent="Pravidlá NBS: splátky max. 60 % čistého príjmu (DSTI), celkový dlh max. 8-násobok ročného čistého príjmu (DTI). Kreditky sa rátajú ako 3 % z limitu mesačne. "+(KU.stress?"Stress test: úrok navýšený o 2 p. b. na "+eff.toLocaleString('sk-SK')+" %.":"Limitujúce kritérium: "+(maxLoan===maxDSTI?"DSTI (splátka)":"DTI (celkový dlh)")+".");
+}
+["kuInc","kuP","kuD","kuCC","kuTD","kuR","kuY"].forEach(id=>$(id).addEventListener("input",()=>{KU.touched=true;renderKU();}));
+
+/* ============================================================
+   🧾 MZDOVÁ (konštanty verbatim z Mzdova__kalkulac_ka.html)
+============================================================ */
+const fmt2=v=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR',minimumFractionDigits:2}).format(isFinite(v)?v:0);
+const KM_C={NCZD_Y:5753.79, PHASE_LO:21754.18, PHASE_HI:25426.27, T1:0.19, T2:0.25,
+  TAX_TH:47537.98/12, SOC_MAX:15730, EMP_SOC:0.094, EMP_H:0.04, EMP_H_ZTP:0.02,
+  EMPR_SOC:0.247, EMPR_H:0.11, B15:100, B18:50,
+  SZ_SOC:0.3315, SZ_H:0.15, SZ_H_ZTP:0.075, SZ_MINB:715, SZ_MIN_SOC:237.02, SZ_MIN_H:107.25, SZ_MIN_H_ZTP:53.62};
+const KM={type:'emp',dir:'gross',nczd:true,pausch:true};
+function kmCalcEmp(gross,c15,c18,applyN){
+  const C=KM_C;
+  const socBase=Math.min(gross,C.SOC_MAX);
+  const empSoc=socBase*C.EMP_SOC, empH=gross*C.EMP_H, empTotal=empSoc+empH;
+  const taxBase=gross-empTotal;
+  let nczd=0;
+  if(applyN){
+    const a=taxBase*12;
+    if(a<=C.PHASE_LO)nczd=C.NCZD_Y/12;
+    else if(a<C.PHASE_HI)nczd=Math.max(0,(C.NCZD_Y-(a-C.PHASE_LO)*0.25)/12);
+  }
+  const tb=Math.max(0,taxBase-nczd);
+  let tax=tb<=C.TAX_TH?tb*C.T1:C.TAX_TH*C.T1+(tb-C.TAX_TH)*C.T2;
+  const bonus=c15*C.B15+c18*C.B18;
+  const taxAfter=Math.max(0,tax-bonus);
+  const net=gross-empTotal-taxAfter;
+  const emprTotal=Math.min(gross,C.SOC_MAX)*C.EMPR_SOC+gross*C.EMPR_H;
+  return{gross,net,empSoc,empH,empTotal,taxBase,nczd,tax,taxAfter,bonus:Math.min(bonus,tax),emprTotal,superGross:gross+emprTotal};
+}
+function kmEmpFromNet(net,c15,c18,applyN){
+  let g=net*1.3;
+  for(let i=0;i<80;i++){
+    const r=kmCalcEmp(Math.max(0,g),c15,c18,applyN);
+    const d=r.net-net; if(Math.abs(d)<0.005)break; g-=d*0.85;
+  }
+  return kmCalcEmp(Math.max(0,g),c15,c18,applyN);
+}
+function kmCalcSZCO(income,usePausch,applyN){
+  const C=KM_C;
+  let ti;
+  if(usePausch){const exp=Math.min(income*0.6,20000/12);ti=Math.max(0,income-exp);}
+  else ti=income;
+  let vmz=ti*0.5; if(vmz<C.SZ_MINB)vmz=C.SZ_MINB;
+  const soc=Math.max(C.SZ_MIN_SOC,vmz*C.SZ_SOC);
+  const zdr=Math.max(C.SZ_MIN_H,vmz*C.SZ_H);
+  const odv=soc+zdr;
+  const danBase=Math.max(0,ti-odv-(applyN?C.NCZD_Y/12:0));
+  const dan=danBase<=C.TAX_TH?danBase*C.T1:C.TAX_TH*C.T1+(danBase-C.TAX_TH)*C.T2;
+  return{income,net:income-odv-dan,soc,zdr,odv,vmz,ti,dan};
+}
+function syncKM(){
+  $("kmTEmp").classList.toggle("active",KM.type==='emp');
+  $("kmTSz").classList.toggle("active",KM.type==='szco');
+  $("kmDG").classList.toggle("active",KM.dir==='gross');
+  $("kmDN").classList.toggle("active",KM.dir==='net');
+  $("kmNY").classList.toggle("active",KM.nczd);
+  $("kmNN").classList.toggle("active",!KM.nczd);
+  $("kmPY").classList.toggle("active",KM.pausch);
+  $("kmPN").classList.toggle("active",!KM.pausch);
+  $("kmDirWrap").style.display=KM.type==='emp'?'block':'none';
+  $("kmPWrap").style.display=KM.type==='szco'?'block':'none';
+  $("kmC15W").style.display=KM.type==='emp'?'block':'none';
+  $("kmC18W").style.display=KM.type==='emp'?'block':'none';
+  $("kmWLbl").textContent=KM.type==='emp'?(KM.dir==='gross'?'Hrubá mesačná mzda':'Požadovaná čistá mzda'):(KM.pausch?'Hrubý mesačný príjem (pred odvodmi)':'Mesačný základ dane (príjmy − výdavky)');
+  renderKM();
+}
+function renderKM(){
+  const w=+$("kmW").value||0, c15=+$("kmC15").value||0, c18=+$("kmC18").value||0;
+  const bd=$("kmBd");
+  const row=(l,v,neg)=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--hair);font-size:12.5px;font-weight:600"><span style="color:var(--muted)">${l}</span><b style="${neg?'color:var(--red)':''}">${v}</b></div>`;
+  if(KM.type==='emp'){
+    const r=KM.dir==='gross'?kmCalcEmp(w,c15,c18,KM.nczd):kmEmpFromNet(w,c15,c18,KM.nczd);
+    $("kmHeroL").textContent=KM.dir==='gross'?'Čistá mzda':'Zodpovedajúca hrubá mzda';
+    $("kmNet").textContent=fmt2(KM.dir==='gross'?r.net:r.gross);
+    $("kmOdv").textContent=fmt2(r.empTotal);
+    $("kmTax").textContent=fmt2(r.taxAfter);
+    $("kmSuperL").textContent="Cena práce";
+    $("kmSuper").textContent=fmt2(r.superGross);
+    bd.innerHTML=row("Hrubá mzda",fmt2(r.gross))+row("Zdravotné poistenie (4 %)","− "+fmt2(r.empH),1)+row("Sociálne poistenie (9,4 %)","− "+fmt2(r.empSoc),1)+row("Základ dane",fmt2(r.taxBase))+(r.nczd>0?row("NČZD (mesačne)","− "+fmt2(r.nczd)):"")+row("Daň 19 / 25 %","− "+fmt2(r.tax),1)+(r.bonus>0?row("Daňový bonus na deti","+ "+fmt2(r.bonus)):"")+row("Čistá mzda",fmt2(r.net))+row("Odvody zamestnávateľa (24,7 % + 11 %)",fmt2(r.emprTotal));
+  }else{
+    const r=kmCalcSZCO(w,KM.pausch,KM.nczd);
+    $("kmHeroL").textContent='Čistý príjem SZČO';
+    $("kmNet").textContent=fmt2(r.net);
+    $("kmOdv").textContent=fmt2(r.odv);
+    $("kmTax").textContent=fmt2(r.dan);
+    $("kmSuperL").textContent="Vymeriavací základ";
+    $("kmSuper").textContent=fmt2(r.vmz);
+    bd.innerHTML=row("Príjem",fmt2(r.income))+(KM.pausch?row("Základ dane po paušáli 60 % (max 20 000 €/rok)",fmt2(r.ti)):row("Základ dane",fmt2(r.ti)))+row("Sociálne odvody (33,15 %, min. 237,02 €)","− "+fmt2(r.soc),1)+row("Zdravotné odvody (15 %, min. 107,25 €)","− "+fmt2(r.zdr),1)+(KM.nczd?row("NČZD (mesačne)","− "+fmt2(KM_C.NCZD_Y/12)):"")+row("Daň",fmt2(r.dan),1)+row("Čistý príjem",fmt2(r.net));
+  }
+}
+["kmW","kmC15","kmC18"].forEach(id=>$(id).addEventListener("input",renderKM));
+
+/* ============================================================
+   MODAL KALKULAČIEK
+============================================================ */
+function openCalc(){
+  $("calcOv").classList.add("open");document.body.style.overflow="hidden";
+  if(!KU.touched){ /* predvyplň bonitu z bilancie */
+    const gv=id=>+$(id).value||0;
+    if(gv("bPrij")>0){$("kuInc").value=gv("bPrij");$("kuD").value=gv("bSplatky");$("kuTD").value=gv("bUver");}
+  }
+  renderScen();renderKI();renderKR();renderKH();renderKU();renderKM();
+}
+function closeCalc(){$("calcOv").classList.remove("open");document.body.style.overflow="";}
+function calcTab(id,el){
+  document.querySelectorAll(".ctab").forEach(t=>t.classList.toggle("active",t===el));
+  document.querySelectorAll(".cpane").forEach(pn=>pn.classList.toggle("active",pn.id==="cp-"+id));
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCalc();});
+
+/* ===== ULOŽIŤ / NAČÍTAŤ ===== */
+function collectState(){
+  const st={inputs:{},goalState,provState,prodState,riskState,nwHist,steps,compSel,weights:FUNDS.map(f=>f.w),names:FUNDS.map(f=>f.name),periodY};
+  document.querySelectorAll("[data-save]").forEach(el=>st.inputs[el.id]=el.value);
+  return st;
+}
+function saveJSON(){
+  const blob=new Blob([JSON.stringify(collectState(),null,1)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="analyza-"+($("cName").value||"klient").toLowerCase().replace(/\s+/g,"-")+".json";
+  a.click();
+}
+function applyState(st){
+  Object.entries(st.inputs||{}).forEach(([id,v])=>{const el=$(id);if(el)el.value=v;});
+  goalState=st.goalState||{};
+  provState=st.provState||{};
+  prodState=st.prodState||{};
+  riskState=st.riskState||{a:[null,null,null,null,null]};
+  nwHist=st.nwHist||[];
+  compSel=st.compSel||{};
+  steps=st.steps&&st.steps.length?st.steps:steps;
+  (st.weights||[]).forEach((w,i)=>{if(FUNDS[i])FUNDS[i].w=w;});
+  (st.names||[]).forEach((n,i)=>{if(FUNDS[i])FUNDS[i].name=n;});
+  periodY=st.periodY||0;
+  document.querySelectorAll("#perChips .chip").forEach(c=>c.classList.toggle("active",(c.dataset.y==="ytd"?"ytd":+c.dataset.y)===periodY));
+  renderRisk();renderNW();renderGoals();renderProvs();renderProds();renderSteps();renderFundRows();renderBilancia();compute();
+}
+function loadJSON(inp){
+  const f=inp.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ applyState(JSON.parse(r.result)); }catch(e){alert("Súbor sa nepodarilo načítať: "+e.message);} };
+  r.readAsText(f); inp.value="";
+}
+
+/* ===== PREPOJENIE S DASHBOARDOM (localStorage) ===== */
+const CLIENT_ID=new URLSearchParams(location.search).get("client");
+function clientSave(){
+  if(!CLIENT_ID)return;
+  try{
+    const db=JSON.parse(localStorage.getItem("wm_clients")||"{}");
+    if(!db[CLIENT_ID])return;
+    db[CLIENT_ID].state=collectState();
+    db[CLIENT_ID].name=$("cName").value||db[CLIENT_ID].name;
+    db[CLIENT_ID].updated=Date.now();
+    localStorage.setItem("wm_clients",JSON.stringify(db));
+    const b=$("saveBadge"); if(b){b.textContent="✓ uložené";b.style.opacity="1";clearTimeout(window._sb);window._sb=setTimeout(()=>b.style.opacity="0",1600);}
+  }catch(e){}
+}
+function clientBoot(){
+  if(!CLIENT_ID)return;
+  try{
+    const db=JSON.parse(localStorage.getItem("wm_clients")||"{}");
+    const c=db[CLIENT_ID];
+    if(c){ if(c.state)applyState(c.state); else if(c.name)$("cName").value=c.name;
+      const h=$("clientHud"); if(h){h.style.display="flex";$("hudName").textContent=c.name||"Klient";} }
+  }catch(e){}
+  /* autosave pri každej zmene */
+  document.addEventListener("input",()=>{clearTimeout(window._cs);window._cs=setTimeout(clientSave,600);},true);
+  document.addEventListener("change",()=>{clearTimeout(window._cs);window._cs=setTimeout(clientSave,600);},true);
+}
+
+["sV0","sM","sY"].forEach(id=>$(id).addEventListener("input",renderScen));
+["rP","rE","rO"].forEach(id=>$(id).addEventListener("input",()=>{SCENT.touched=true;renderScen();}));
+document.querySelectorAll("#perChips .chip").forEach(c=>c.addEventListener("click",()=>{
+  periodY=c.dataset.y==="ytd"?"ytd":+c.dataset.y;
+  document.querySelectorAll("#perChips .chip").forEach(x=>x.classList.toggle("active",x===c));
+  compute();
+}));
+renderRisk();renderNW();renderGoals();renderProvs();renderProds();renderSteps();renderFundRows();renderBilancia();compute();
+clientBoot();
+</script>
+</body>
+</html>
